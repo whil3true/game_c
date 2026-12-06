@@ -1,0 +1,191 @@
+export const TAU = Math.PI * 2;
+export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const bearing = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+export const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
+export function random(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s += 0x6d2b79f5;
+    let v = Math.imul(s ^ s >>> 15, 1 | s);
+    v = v + Math.imul(v ^ v >>> 7, 61 | v) ^ v;
+    return ((v ^ v >>> 14) >>> 0) / 4294967296;
+  };
+}
+export function shuffle(items, rng) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+export function paths(world, start, allowed = () => true) {
+  const keys = [start], prev = new Map([[start, -1]]), steps = new Map([[start, 0]]);
+  for (let i = 0; i < keys.length; i++) {
+    for (const id of world.nodes[keys[i]].links) {
+      if (prev.has(id) || !allowed(id)) continue;
+      prev.set(id, keys[i]); steps.set(id, steps.get(keys[i]) + 1); keys.push(id);
+    }
+  }
+  return {keys, prev, steps};
+}
+export function route(world, a, b, allowed) {
+  if (a === b) return [a];
+  const {prev} = paths(world, a, allowed);
+  if (!prev.has(b)) return [];
+  const result = [b];
+  while (result.at(-1) !== a) result.push(prev.get(result.at(-1)));
+  return result.reverse();
+}
+export const sealedType = t => t === 'battle' || t === 'elite' || t === 'boss';
+export const protectedType = t => ['haven','treasure','boss','outside'].includes(t);
+const counts = [10, 14, 18, 22, 26, 30];
+function plan(seed) {
+  const rng = random(seed), nodes = [], rings = [], edges = [];
+  const add = (x,z,ring,type) => {
+    const n = {id:nodes.length,x,z,ring,depth:ring < 0 ? 3 : ring >= 4 ? 0 : ring >= 2 ? 1 : 2,type,links:[]};
+    nodes.push(n); return n;
+  };
+  const boss = add(0,0,-1,'boss');
+  function join(a,b) {if (a.links.includes(b.id)) return; a.links.push(b.id); b.links.push(a.id); edges.push([a.id,b.id]);}
+  for (let r=0; r<counts.length; r++) {
+    const ring=[], radius=39+r*33, phase=r===5 ? 0 : (rng()-.5)*.4;
+    for(let i=0;i<counts[r];i++) {
+      const angle=(i+(i===0&&r===5 ? 0 : (rng()-.5)*.25))*TAU/counts[r]+phase;
+      ring.push(add(Math.sin(angle)*radius,Math.cos(angle)*radius,r,'junction'));
+    }
+    rings.push(ring);
+  }
+  const gate=rings.at(-1)[0], outside=add(0,gate.z+24,5,'outside'); gate.type='gate';
+  const world={seed,nodes,edges,boss:boss.id,gate:gate.id,start:outside.id};
+  const candidates=[];
+  for(const [r,ring] of rings.entries()) {
+    for(const [i,n] of ring.entries()) {
+      candidates.push({a:n,b:ring[(i+1)%ring.length],weight:rng()*.93});
+      if(r+1<rings.length) {
+        const near=rings[r+1].reduce((a,b)=>dist(n,a)<dist(n,b)?a:b);
+        candidates.push({a:n,b:near,weight:rng()+.29});
+      }
+    }
+  }
+  const group=nodes.map(n=>n.id);
+  const root=i=>group[i]===i ? i : group[i]=root(group[i]);
+  function connect(a,b) {if(root(a.id)===root(b.id)) return false;group[root(a.id)]=root(b.id);join(a,b);return true;}
+  connect(gate,rings[5][1]);connect(gate,rings[5].at(-1));join(gate,outside);
+  const unused=[];
+  for(const c of candidates.sort((a,b)=>a.weight-b.weight)) if(!connect(c.a,c.b)&&!c.a.links.includes(c.b.id)) unused.push(c);
+  for(const {a,b} of shuffle(unused,rng).slice(0,7)) join(a,b);
+  const steps=paths(world,gate.id).steps;
+  const heartEntry=rings[0].reduce((a,b)=>steps.get(a.id)>steps.get(b.id)?a:b);
+  join(heartEntry,boss);
+  const path=route(world,gate.id,boss.id);
+  const first=rings[5][1]; first.type='battle'; rings[5].at(-1).type='altar';
+  const bag=shuffle(nodes.filter(n=>n.type==='junction'),rng);
+  for(const [t,count] of [['secret',5],['haven',5],['treasure',9],['altar',8],['elite',7],['battle',19]]) {
+    let used=0;
+    for(const n of bag) {
+      if(n.type!=='junction'||(t==='secret'&&n.links.length!==1)||(t==='elite'&&n.ring===5)) continue;
+      n.type=t;if(++used>=count) break;
+    }
+  }
+  // Alternate required fights and quieter discoveries along the long route.
+  for(let i=4;i<path.length-2;i+=5) if(nodes[path[i]].type==='junction') nodes[path[i]].type='battle';
+  for(const n of nodes) {
+    n.variant=Math.floor(rng()*10000);
+    n.radius=({boss:23,outside:10,gate:8,battle:10.4,elite:10.1,altar:7.7,haven:8.2,treasure:8.3,secret:6.4})[n.type]??6.3;
+  }
+  return world;
+}
+const point=(n,r,a)=>({x:n.x+r*Math.cos(a),z:n.z+r*Math.sin(a)});
+function construct(world) {
+  const walls=[], passages=[], bucket=new Map();
+  function wall(a,b,owner,kind='wall') {
+    const s={a,b,owner,kind}; walls.push(s);
+    for(let x=Math.floor(Math.min(a.x,b.x)/12);x<=Math.floor(Math.max(a.x,b.x)/12);x++)
+      for(let z=Math.floor(Math.min(a.z,b.z)/12);z<=Math.floor(Math.max(a.z,b.z)/12);z++){
+        const key=x+','+z;if(!bucket.has(key)) bucket.set(key,[]);bucket.get(key).push(s);
+      }
+    return s;
+  }
+  for(const n of world.nodes) {
+    const doors=n.links.map(id=>({id,angle:(Math.atan2(world.nodes[id].z-n.z,world.nodes[id].x-n.x)+TAU)%TAU})).sort((a,b)=>a.angle-b.angle);
+    if(doors.length>1){
+      const gap=Math.min(...doors.map((d,i)=>(doors[(i+1)%doors.length].angle-d.angle+TAU)%TAU));
+      const halfWidth=doors.some(d=>world.nodes[d.id].type==='outside')?3.25:2.75;
+      n.radius=Math.max(n.radius,halfWidth/Math.sin(Math.min(1.45,gap*.47)));
+    }
+    n.doors=doors;n.rim=[];n.walls=[];
+    for(const d of doors) {
+      const w=world.nodes[d.id].type==='outside'||n.type==='outside'?3.25:2.75;
+      d.arc=Math.asin(w/n.radius);
+      d.left=point(n,n.radius,d.angle-d.arc);d.right=point(n,n.radius,d.angle+d.arc);
+      d.mid={x:(d.left.x+d.right.x)/2,z:(d.left.z+d.right.z)/2};
+      d.bar={a:d.left,b:d.right,owner:n.id,kind:'seal'};
+    }
+    for(let i=0;i<doors.length;i++) {
+      const d=doors[i],next=doors[(i+1)%doors.length],start=d.angle+d.arc;
+      const span=(next.angle-next.arc-start+TAU)%TAU;
+      n.rim.push(d.left,d.right);let last=d.right;
+      const sections=Math.max(1,Math.ceil(span/(n.type==='boss'?.17:.60)));
+      for(let j=1;j<=sections;j++) {
+        const end=j===sections ? next.left : point(n,n.radius,start+span*j/sections);
+        n.walls.push(wall(last,end,n.id)); if(j<sections)n.rim.push(end);last=end;
+      }
+    }
+  }
+  for(const [a,b] of world.edges) {
+    const na=world.nodes[a],nb=world.nodes[b],da=na.doors.find(d=>d.id===b),db=nb.doors.find(d=>d.id===a);
+    const rim=[da.left,da.right,db.left,db.right];
+    passages.push({a,b,rim,walls:[wall(da.right,db.left,a,'passage'),wall(db.right,da.left,b,'passage')]});
+  }
+  return Object.assign(world,{walls,passages,bucket});
+}
+export function generate(seed) {
+  // Retain loops while rejecting seeds that give the heart a short approach.
+  let w;
+  for(let salt=0;salt<48;salt++) {
+    w=plan((seed+Math.imul(salt,104729))>>>0);
+    if(route(w,w.start,w.boss).length>=19)break;
+  }
+  w.seed=seed;return construct(w);
+}
+export function nearest(world,p) {
+  let best=world.nodes[0],distance=Infinity;
+  for(const n of world.nodes) {const d=(n.x-p.x)**2+(n.z-p.z)**2;if(d<distance){distance=d;best=n;}}
+  return best;
+}
+export function nearWalls(world,p,r=1) {
+  const out=new Set();
+  for(let x=Math.floor((p.x-r)/12);x<=Math.floor((p.x+r)/12);x++)
+    for(let z=Math.floor((p.z-r)/12);z<=Math.floor((p.z+r)/12);z++)
+      for(const s of world.bucket.get(x+','+z)||[])out.add(s);
+  return out;
+}
+export function nearestOn(s,p) {
+  const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z;
+  const t=clamp(((p.x-s.a.x)*dx+(p.z-s.a.z)*dz)/(dx*dx+dz*dz||1),0,1);
+  return {x:s.a.x+dx*t,z:s.a.z+dz*t};
+}
+export function move(world,p,dx,dz,r=.4,bars=[]) {
+  const parts=Math.max(1,Math.ceil(Math.hypot(dx,dz)/Math.max(.15,r*.75)));
+  for(let k=0;k<parts;k++) {
+    p.x+=dx/parts;p.z+=dz/parts;
+    for(const s of [...nearWalls(world,p,r),...bars]) {
+      const q=nearestOn(s,p),vx=p.x-q.x,vz=p.z-q.z,d=Math.hypot(vx,vz);
+      if(d<r&&d>.000001){p.x+=vx*(r-d)/d;p.z+=vz*(r-d)/d;}
+    }
+  }
+}
+export function visible(world,a,b,bars=[]) {
+  const dx=b.x-a.x,dz=b.z-a.z;
+  const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
+  for(const s of [...nearWalls(world,mid,Math.max(Math.abs(dx),Math.abs(dz))*.5+.1),...bars]) {
+    const ex=s.b.x-s.a.x,ez=s.b.z-s.a.z,den=dx*ez-dz*ex;
+    if(Math.abs(den)<.00001)continue;
+    const px=s.a.x-a.x,pz=s.a.z-a.z,t=(px*ez-pz*ex)/den,u=(px*dz-pz*dx)/den;
+    if(t>.002&&t<.998&&u>=0&&u<=1)return false;
+  }
+  return true;
+}
+
