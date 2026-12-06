@@ -1,0 +1,19 @@
+import {chromium} from 'playwright-core';
+import {mkdir} from 'node:fs/promises';
+import {fixture} from './fixtures.mjs';
+import {blank,slot} from '../src/save.js';
+const address=process.env.GAME_URL||'http://127.0.0.1:3010/game_c/';
+const dest=process.env.CAPTURE_DIR||'qa/frames';await mkdir(dest,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+try{
+ const newPage=()=>browser.newPage({viewport:{width:Number(process.env.QA_WIDTH||1280),height:Number(process.env.QA_HEIGHT||720)},locale:'ru-RU'});
+ const errors=[];
+ for(const name of (process.argv.slice(2).length?process.argv.slice(2):['menu','entry','fork','combat','altar','watch','boss-approach','boss-1','boss-2'])){
+   const data=blank('ru');data.settings.quality=process.env.PRESET||'medium';data.settings.shadows=data.settings.quality!=='low';if(name!=='menu')data.run=fixture(name);
+   const page=await newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});await page.addInitScript(([slot,data])=>localStorage.setItem(slot,JSON.stringify(data)),[slot,data]);await page.goto(address);await page.waitForFunction(()=>window.__game?.view.texVersion>0);
+   if(name!=='menu'){await page.locator('[data-act=continue]').click();await page.waitForFunction(()=>__game.mode==='play'&&__game.view.lastWorld===__game.g.w);}
+   await page.screenshot({path:dest+'/'+name+'.jpg',quality:90});console.log(name);await page.close();
+ }
+ if(errors.length)throw Error(errors.join('\n'));
+}finally{await browser.close();}
+

@@ -7,7 +7,7 @@ export function buy(meta,id) {
 }
 export function newRun(w,meta) {
   const pos=w.nodes[w.start], rng=random(w.seed^15871);
-  const p={x:pos.x,z:pos.z+1,yaw:Math.PI,face:Math.PI,pitch:.16,hp:100,st:100,weapon:'vigil',shield:'buckler',spell:'cinder',quick:'oil',
+  const p={x:pos.x,z:pos.z+1,yaw:Math.PI,face:Math.PI,pitch:-.055,hp:100,st:100,weapon:'vigil',shield:'buckler',spell:'cinder',quick:'oil',
     gear:['vigil','buckler','cinder'],relics:[],bag:{flask:3,oil:1},act:null,combo:0,chain:0,spellCD:0,ward:0,wards:0,light:0,veil:0,stDelay:0,inv:0,step:0,motion:0,hits:0,blocking:false};
   const s={seed:w.seed,p,time:0,now:w.start,seen:[w.start],edges:[],payouts:[],rooms:{},enemies:[],shots:[],serial:0,
     lootPool:pool(meta.unlocked),stats:{kills:0,clears:0,secrets:0,found:0,earned:0},entered:false,seal:null,warning:null,
@@ -64,7 +64,7 @@ export function strike(g,heavy=false) {
 }
 export function dodge(g,input={}) {
   const p=g.s.p;if(p.act||!expend(p,has(p,'moth')?16:23))return false;
-  const dir=input.x||input.z?p.yaw+Math.atan2(input.x,input.z):p.yaw;
+  const dir=input.x||input.z?p.yaw-Math.atan2(input.x,input.z):p.yaw;
   action(p,'roll',.52,{dir});p.face=dir;p.blocking=false;evt(g,'step');return true;
 }
 function shot(g,who,origin,dir,speed,damage,kind) {
@@ -205,7 +205,7 @@ function updatePlayer(g,dt,input) {
   for(const k of ['chain','spellCD','ward','light','veil','stDelay','inv'])p[k]=Math.max(0,p[k]-dt);
   const a=p.act;p.blocking=!!(input.block&&shieldOK(p)&&!a&&p.st>1);
   let dx=input.x||0,dz=input.z||0,len=Math.hypot(dx,dz),speed=0;
-  let dir=p.yaw+Math.atan2(dx,dz);
+  let dir=p.yaw-Math.atan2(dx,dz);
   if(a){
     a.t+=dt;
     if(a.kind==='roll'){dir=a.dir;speed=Math.sin(Math.PI*clamp(a.t/a.total,0,1))*11;}
@@ -217,7 +217,14 @@ function updatePlayer(g,dt,input) {
     if(run){p.st=Math.max(0,p.st-dt*(has(p,'sandal')?3.5:7));p.stDelay=.22;}
     const aim=p.blocking?p.yaw:dir;p.face+=turn(aim-p.face)*Math.min(1,dt*14);
   }else if(p.blocking)p.face=p.yaw;
-  if(speed){move(g.w,p,Math.sin(dir)*speed*dt,Math.cos(dir)*speed*dt,.43,g.bars);p.step+=speed*dt;p.motion=speed;}
+  if(speed){
+    move(g.w,p,Math.sin(dir)*speed*dt,Math.cos(dir)*speed*dt,.43,g.bars);
+    for(const e of g.s.enemies){
+      if(e.hp<=0)continue;const r=e.type==='boss'?1.68:e.type==='guardian'?.82:.61,d=dist(p,e);
+      if(d<r&&d>.001)move(g.w,p,(p.x-e.x)*(r-d)/d,(p.z-e.z)*(r-d)/d,.43,g.bars);
+    }
+    p.step+=speed*dt;p.motion=speed;
+  }
   else p.motion=0;
   if(!p.stDelay&&!p.blocking&&(!a||a.kind==='use'))p.st=Math.min(100,p.st+dt*26*(has(p,'spring')?1.25:1));
 }
@@ -254,9 +261,12 @@ function clear(g) {
   pay(g,'room'+n.id,(n.type==='elite'?7:3)+(has(s.p,'river')?2:0));evt(g,'clear');s.hint='reward';s.dirty=true;
 }
 function stepEnemy(g,e,target,speed,dt){
-  const angle=bearing(e,target);e.face+=turn(angle-e.face)*Math.min(1,dt*9);e.move=speed;
+  const old={x:e.x,z:e.z};const angle=bearing(e,target);e.face+=turn(angle-e.face)*Math.min(1,dt*9);e.move=speed;
   const distance=dist(e,target);const delta=Math.min(speed*dt,distance);
   move(g.w,e,Math.sin(angle)*delta,Math.cos(angle)*delta,e.type==='boss'?1.35:.46,g.bars);e.act+=delta;
+  if(e.type==='guardian'){
+    const n=nearest(g.w,e);if(protectedType(n.type)&&dist(n,e)<n.radius-.2){e.x=old.x;e.z=old.z;}
+  }
 }
 function approach(g,e,target,speed,dt,allowed=()=>true) {
   if(visible(g.w,e,target,g.bars)){stepEnemy(g,e,target,speed,dt);return;}
@@ -275,17 +285,20 @@ export function huntSite(g) {
   if(w.nodes.some(m=>m.type==='haven'&&(step.get(m.id)??99)<2))return null;
   const candidates=w.nodes.filter(m=>m.type==='junction'&&[2,3].includes(step.get(m.id))&&!visible(w,p,m));
   for(const m of candidates) {
-    const escape=n.links.filter(id=>safe(id)&&route(w,id,m.id,k=>k!==n.id&&safe(k)).length===0);
-    // A real refuge must remain reachable without going through the spawn point.
-    const refuges=paths(w,n.id,id=>safe(id)&&id!==m.id).keys.filter(id=>w.nodes[id].type==='haven');
-    if(refuges.some(id=>route(w,n.id,id,k=>safe(k)&&k!==m.id).length>2)&&(escape.length||n.links.length>=2))return m.id;
+    const approach=route(w,n.id,m.id,safe);
+    // Keep an independent first turn to a real sanctuary, away from the Watch's approach.
+    for(const exit of n.links){
+      if(exit===approach[1]||!safe(exit))continue;
+      const escapes=paths(w,exit,id=>safe(id)&&id!==n.id&&id!==m.id).keys;
+      if(escapes.some(id=>w.nodes[id].type==='haven'))return m.id;
+    }
   }
   return null;
 }
 function endHunt(g) {
   const h=g.s.hunt;if(!['warn','search','chase'].includes(h.stage))return;
-  const e=g.s.enemies.find(e=>e.type==='guardian');if(e){evt(g,'depart',{x:e.x,z:e.z});g.s.enemies=g.s.enemies.filter(v=>v!==e);}
-  h.stage='done';h.left=0;g.s.hint='safe';evt(g,'safe');g.s.dirty=true;
+  const e=g.s.enemies.find(e=>e.type==='guardian');if(e){evt(g,'depart',{enemy:e.id,kind:e.type,x:e.x,z:e.z});g.s.enemies=g.s.enemies.filter(v=>v!==e);}
+  h.stage='done';h.left=0;h.age=0;g.s.hint='safe';evt(g,'safe');g.s.dirty=true;
 }
 function hunt(g,dt) {
   const {s,w}=g,h=s.hunt,p=s.p;h.age+=dt;
@@ -297,8 +310,12 @@ function hunt(g,dt) {
   }
   h.left-=dt;if(h.left<=0){
     if(h.stage!=='warn'){endHunt(g);return;}
-    if(protectedType(w.nodes[s.now].type)||s.seal!==null){endHunt(g);return;}
-    const n=w.nodes[h.node],e=enemy(s,n,'guardian',0,true);e.x=n.x;e.z=n.z;e.state='idle';e.opacity=0;
+    if(['haven','boss','outside'].includes(w.nodes[s.now].type)||s.seal!==null){endHunt(g);return;}
+    let n=w.nodes[h.node];
+    if(dist(p,n)<13||visible(w,p,n)||w.nodes[s.now].links.length===1&&w.nodes[s.now].type==='junction'){
+      const site=huntSite(g);if(site===null){endHunt(g);return;}h.node=site;n=w.nodes[site];
+    }
+    const e=enemy(s,n,'guardian',0,true);e.x=n.x;e.z=n.z;e.state='idle';e.opacity=0;
     h.stage='search';h.left=45+(s.seed%32);h.last={x:w.nodes[s.lastVisited].x,z:w.nodes[s.lastVisited].z};evt(g,'hunter',{x:e.x,z:e.z});s.dirty=true;
   }
 }
