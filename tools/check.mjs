@@ -5,9 +5,11 @@ import path from 'node:path';
 import {items} from '../src/content.js';
 async function tree(dir){const files=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())files.push(...await tree(p));else files.push(p);}return files;}
 const root='dist/game_c',built=await tree(root);
+const offline=await readFile('dist/offline/Game-C.html','utf8');
+assert.ok(offline.includes('Mapbox')&&offline.includes('Copyright © 2010-2025 three.js authors')&&!offline.includes('src="./game.js"'));
 const tracked=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean);
 const svgExt=new RegExp('\\.sv'+'gz?$','i'),svgCode=new RegExp('<sv'+'g(?:\\s|>)|data:image/sv'+'g','i');
-for(const f of new Set([...tracked,...built])){
+for(const f of new Set([...tracked,...built,'dist/offline/Game-C.html'])){
  assert.ok(!svgExt.test(f),'Forbidden image '+f);
  if(/\.(?:html?|js|mjs|css|py|json)$/i.test(f))assert.ok(!svgCode.test(await readFile(f,'utf8')),'Embedded vector resource in '+f);
 }

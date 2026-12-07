@@ -78,3 +78,19 @@ test('hunt can be absent, is invulnerable to control and is cancelled before bos
  position(g,w.nodes[w.boss]);step(g,1);assert.equal(s.hunt.stage,'done');assert.equal(s.seal,w.boss);
 });
 
+test('the six archetypes telegraph before distinct lunges, guard breaks, casts, radial strikes and ambushes',()=>{
+ const make=(type,mode=0)=>{const a=practice();Object.assign(a.e,{type,root:0,state:'idle',attack:mode,face:Math.PI,x:a.p.x,z:a.p.z+1.6});a.e.hp=a.e.max=ENEMIES[type].hp;return a;};
+ for(const type of ['soldier','skitter','knight','cult','spawn','statue']){
+   const {g,e,p}=make(type,type==='spawn'?2:type==='soldier'?1:0);
+   if(type==='statue'){e.state='sleep';step(g,1);assert.equal(e.state,'wake');assert.equal(p.hp,100);step(g,60);}
+   else step(g,1);
+   assert.equal(e.state,'wind',type);assert.equal(p.hp,100);
+   const from={x:e.x,z:e.z},ticks=Math.ceil(e.timer*60)+1;
+   step(g,ticks,{block:type==='knight'});assert.equal(e.state,'release',type);
+   if(type==='cult'){assert.ok(g.s.shots.some(q=>q.who==='enemy'));assert.equal(p.hp,100);}
+   else{assert.ok(p.hp<100,type);if(type==='skitter'||type==='soldier')assert.ok(dist(e,from)>.4);if(type==='knight')assert.equal(p.act.kind,'break');if(type==='spawn')assert.ok(g.events.some(ev=>ev.type==='pulse'));}
+ }
+});
+test('a spell cast down at the floor expires below a standing target',()=>{
+ const {g,p,e}=practice();p.pitch=.87;e.z=p.z+4.0;assert.ok(cast(g));step(g,36);assert.equal(g.s.shots.length,0);assert.equal(e.hp,500);
+});

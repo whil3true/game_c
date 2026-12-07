@@ -36,5 +36,7 @@ try{
   report.scenes.push({name,...metrics});console.log(name,metrics.fps,metrics.p95Ms,metrics.gpu);
   if(metrics.elapsedMs<seconds*1000||metrics.n<2)throw Error('Incomplete scene '+name);await page.close();
  }
-}finally{await browser.close();await mkdir('qa/results',{recursive:true});await writeFile(process.env.BENCH_OUT||'qa/results/benchmark-'+preset+'.json',JSON.stringify(report,null,2)+'\n');}
+}finally{await browser.close();await mkdir('qa/results',{recursive:true});await writeFile(process.env.BENCH_OUT||'qa/results/benchmark-'+preset+'.json',JSON.stringify(report,null,2)+'\n');
+ if(process.env.GITHUB_ACTIONS)console.log('::notice file=qa/benchmark.mjs,line=1,title=Frame times::'+JSON.stringify(report));
+}
 

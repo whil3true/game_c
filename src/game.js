@@ -277,7 +277,13 @@ function clear(g) {
 function stepEnemy(g,e,target,speed,dt){
   const old={x:e.x,z:e.z};const angle=bearing(e,target);e.face+=turn(angle-e.face)*Math.min(1,dt*9);e.move=speed;
   const distance=dist(e,target);const delta=Math.min(speed*dt,distance);
-  move(g.w,e,Math.sin(angle)*delta,Math.cos(angle)*delta,e.type==='boss'?1.35:.46,g.bars);e.act+=delta;
+  const radius=e.type==='boss'?1.35:.46;
+  move(g.w,e,Math.sin(angle)*delta,Math.cos(angle)*delta,radius,g.bars);
+  if(delta>.001&&dist(old,e)<delta*.4){
+    const tangent=angle+(e.id%2?1:-1)*1.12;
+    move(g.w,e,Math.sin(tangent)*delta,Math.cos(tangent)*delta,radius,g.bars);
+  }
+  e.act+=dist(old,e);
   if(e.type==='guardian'){
     const n=nearest(g.w,e);if(protectedType(n.type)&&dist(n,e)<n.radius-.2){e.x=old.x;e.z=old.z;}
   }

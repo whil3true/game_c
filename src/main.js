@@ -106,10 +106,11 @@ class App{
  }
  startLoop(){
   const loop=now=>{
-    const dt=clamp((now-this.last)/1000,0,.24);this.last=now;
+    const elapsed=Math.max(0,(now-this.last)/1000),dt=Math.min(elapsed,.24);this.last=now;
+    if(elapsed>8&&this.mode==='play')this.show('pause','play');
     const play=this.mode==='play',g=this.g;
     if(play){
-      this.acc+=dt;const input=this.input();while(this.acc>=1/60&&!g.s.outcome){tick(g,1/60,input);this.acc-=1/60;}
+      this.acc+=elapsed;const input=this.input();while(this.acc>=1/60&&!g.s.outcome){tick(g,1/60,input);this.acc-=1/60;}
       for(const e of g.events){this.view.event(e,g);this.audio.event(e,g);}g.events.length=0;this.audio.update(g);
       if(g.s.outcome){closeRun(this.data,g.s);this.save();this.show('result','menu');}
       else{

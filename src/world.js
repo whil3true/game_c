@@ -225,6 +225,11 @@ export function visible(world,a,b,bars=[]) {
   const dx=b.x-a.x,dz=b.z-a.z;
   const mid={x:(a.x+b.x)/2,z:(a.z+b.z)/2};
   for(const s of [...nearWalls(world,mid,Math.max(Math.abs(dx),Math.abs(dz))*.5+.1),...bars]) {
+    if(s.kind==='pier'){
+      const length2=dx*dx+dz*dz,t=((s.a.x-a.x)*dx+(s.a.z-a.z)*dz)/(length2||1);
+      if(t>.002&&t<.998&&Math.hypot(a.x+dx*t-s.a.x,a.z+dz*t-s.a.z)<s.radius)return false;
+      continue;
+    }
     const ex=s.b.x-s.a.x,ez=s.b.z-s.a.z,den=dx*ez-dz*ex;
     if(Math.abs(den)<.00001)continue;
     const px=s.a.x-a.x,pz=s.a.z-a.z,t=(px*ez-pz*ex)/den,u=(px*dz-pz*dx)/den;

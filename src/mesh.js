@@ -1,11 +1,12 @@
 import * as T from 'three';
+import {assetURL} from './assets.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export {T};
 const geo=new Map();
 export function library(){
   const loader=new T.TextureLoader(), textures={};
   for(const name of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze']){
-    const t=loader.load('./assets/'+name+'.jpg');t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;textures[name]=t;
+    const t=loader.load(assetURL(name+'.jpg'));t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;textures[name]=t;
   }
   const dict={};
   function material(name,color,tex,extra={}){dict[name]=new T.MeshStandardMaterial({color,map:textures[tex]||null,roughness:.89,metalness:0,flatShading:true,...extra});}

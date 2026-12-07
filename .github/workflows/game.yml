@@ -20,12 +20,26 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node tools/check.mjs
+      - name: Verify the downloadable archive against the clean build
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          version = json.loads(pathlib.Path("package.json").read_text())["version"]
+          with zipfile.ZipFile("builds/Game-C-" + version + ".zip") as archive:
+              assert archive.namelist() == ["Game-C.html"]
+              assert archive.read("Game-C.html") == pathlib.Path("dist/offline/Game-C.html").read_bytes()
+          PY
       - run: npx playwright-core install --with-deps chromium
       - run: node qa/smoke.mjs
+      - run: node qa/distribution.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: game-c-web
           path: dist/game_c/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-c-offline
+          path: dist/offline/Game-C.html
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
         with:

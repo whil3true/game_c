@@ -1,3 +1,4 @@
+import {assetURL} from './assets.js';
 import {local,items,unlocks,price,ENEMIES} from './content.js';
 import {maxHP,shieldOK,altarChoices,atLoot,portal,sensedSecrets,hiddenDoor} from './game.js';
 import {dist} from './world.js';
@@ -12,7 +13,7 @@ export function keyName(k,lang){
  return key?local(key,lang):k.replace(/^Key|^Digit/,'');
 }
 function button(label,act,cls='wide',extra=''){return '<button class="'+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>';}
-const icon=id=>'<img alt="" class="item-icon" src="./assets/icons/'+id+'.png">';
+const icon=id=>'<img alt="" class="item-icon" src="'+assetURL('icons/'+id+'.png')+'">';
 export class UI{
  constructor(app){this.app=app;this.el=document.querySelector('#ui');this.hud=document.querySelector('#hud');this.tab='weapon';this.keyPick=null;}
  get lang(){return this.app.data.settings.lang;}
@@ -24,7 +25,7 @@ export class UI{
  }
  item(id,action,mark='',disabled=false){
   const i=items[id],a=altarChoices[id];const title=i?this.l(i.name):this.l(a[0]),desc=i?this.l(i.desc):this.l(a[1]);
-  return '<button class="itemrow" data-act="'+action+'" data-id="'+id+'" '+(disabled?'disabled':'')+'>'+(i?icon(id):'<img class="item-icon" alt="" src="./assets/seal.png">')+'<span class="info"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="mark">'+mark+'</span></button>';
+  return '<button class="itemrow" data-act="'+action+'" data-id="'+id+'" '+(disabled?'disabled':'')+'>'+(i?icon(id):'<img class="item-icon" alt="" src="'+assetURL('seal.png')+'">')+'<span class="info"><strong>'+title+'</strong><small>'+desc+'</small></span><span class="mark">'+mark+'</span></button>';
  }
  draw(){
   const app=this.app,d=app.data,g=app.g,s=g.s,p=s.p,view=app.mode,t=this.t.bind(this),nav=(text,action,primary=false,tail='')=>button(text+'<span class="arrow">'+(primary?'›':tail)+'</span>',action,primary?'primary':'');
@@ -32,7 +33,7 @@ export class UI{
   this.el.innerHTML='';this.hud.innerHTML='';this.lastHud='';
   if(view==='play'){this.refresh();return;}
   if(view==='menu'){
-    this.el.innerHTML='<section class="menu"><header class="top"><div class="brand"><img alt="" src="./assets/seal.png">GAME C</div><div class="toptools">'+button(t('EN','RU'),'lang','minor')+button(t('Полный экран','Fullscreen'),'full','minor')+'</div></header><div class="menucenter"><h1>'+t('Круг<span>безмолвия</span>','The Hushed<span>Ring</span>')+'</h1><div class="ruler"></div><nav class="nav">'+(d.run?nav(t('Продолжить','Continue descent'),'continue',true):'')+nav(t('Начать спуск','Begin descent'),'new',!d.run)+nav(t('Архив открытий','Archive'),'archive',false,'<small>◇ '+d.meta.shards+'</small>')+nav(t('Настройки','Settings'),'settings')+nav(t('Полевой устав','Field guide'),'guide')+'</nav></div><footer class="foot"><span class="version">GAME C &nbsp; / &nbsp; v0.1.0</span><div class="place">'+this.l(regions[0])+'<strong>'+this.l(rooms.outside)+'</strong></div></footer></section>';return;
+    this.el.innerHTML='<section class="menu"><header class="top"><div class="brand"><img alt="" src="'+assetURL('seal.png')+'">GAME C</div><div class="toptools">'+button(t('EN','RU'),'lang','minor')+button(t('Полный экран','Fullscreen'),'full','minor')+'</div></header><div class="menucenter"><h1>'+t('Круг<span>безмолвия</span>','The Hushed<span>Ring</span>')+'</h1><div class="ruler"></div><nav class="nav">'+(d.run?nav(t('Продолжить','Continue descent'),'continue',true):'')+nav(t('Начать спуск','Begin descent'),'new',!d.run)+nav(t('Архив открытий','Archive'),'archive',false,'<small>◇ '+d.meta.shards+'</small>')+nav(t('Настройки','Settings'),'settings')+nav(t('Полевой устав','Field guide'),'guide')+'</nav></div><footer class="foot"><span class="version">GAME C &nbsp; / &nbsp; v'+__GAME_VERSION__+'</span><div class="place">'+this.l(regions[0])+'<strong>'+this.l(rooms.outside)+'</strong></div></footer></section>';return;
   }
   if(view==='pause'){this.el.innerHTML=this.panel(t('Передышка','Paused'),'<div class="stack">'+button(t('Вернуться в лабиринт','Resume descent'),'resume','wide primary')+button(t('Инвентарь','Inventory'),'inventory')+button(t('Карта','Map'),'map')+button(t('Полевой устав','Field guide'),'guide')+button(t('Настройки','Settings'),'settings')+button(t('Сохранить и выйти','Save and quit'),'quit')+'</div>','resume',true);return;}
   if(view==='replace'){this.el.innerHTML=this.panel(t('Начать новый спуск?','Begin a new descent?'),'<p>'+t('Текущий забег завершится. Осколки и купленные открытия останутся в архиве.','Your current descent will end. Shards and purchased discoveries stay in the archive.')+'</p><div class="stack">'+button(t('Начать заново','Start again'),'confirmnew','wide primary')+button(t('Сохранить текущий забег','Keep current descent'),'menu')+'</div>','menu',true);return;}
@@ -84,7 +85,7 @@ export class UI{
   else if(s.seal!==null&&s.stats.clears===0&&!boss)hint=this.k('light')+' / '+this.k('heavy')+' '+t('Атака','Strike')+'　'+this.k('roll')+' '+t('Перекат','Dodge');
   else if(s.time<40)hint=this.k('map')+' '+t('Карта','Map')+'　'+this.k('inventory')+' '+t('Инвентарь','Inventory')+'　'+this.k('pause')+' '+t('Устав','Guide');
   const hp=Math.ceil(p.hp),st=Math.floor(p.st),ready=p.spellCD>0?Math.ceil(p.spellCD)+' '+t('с','s'):this.l(items[p.spell].name);
-  const html='<div class="region"><span class="micro">'+this.l(regions[n.depth])+'</span><strong>'+this.l(rooms[n.type])+'</strong></div><div class="reticle"></div><div class="vitals"><img alt="" src="./assets/seal.png"><div class="vital-stack"><div class="line-label"><span>'+t('Здоровье','Vitality')+'</span><span>'+hp+' / '+maxHP(p)+'</span></div><div class="bar"><i style="width:'+Math.max(0,100*hp/maxHP(p))+'%"></i></div><div class="bar st"><i style="width:'+st+'%"></i></div></div></div><div class="resources"><span>'+this.k('heal')+t('Настойка','Tincture')+' ×'+(p.bag.flask||0)+'</span><span>'+this.k('cast')+ready+'</span><span>'+this.k('use')+this.l(items[p.quick].name)+' ×'+(p.bag[p.quick]||0)+'</span></div><div class="hint">'+hint+'</div>'+
+  const html='<div class="region"><span class="micro">'+this.l(regions[n.depth])+'</span><strong>'+this.l(rooms[n.type])+'</strong></div><div class="reticle"></div><div class="vitals"><img alt="" src="'+assetURL('seal.png')+'"><div class="vital-stack"><div class="line-label"><span>'+t('Здоровье','Vitality')+'</span><span>'+hp+' / '+maxHP(p)+'</span></div><div class="bar"><i style="width:'+Math.max(0,100*hp/maxHP(p))+'%"></i></div><div class="bar st"><i style="width:'+st+'%"></i></div></div></div><div class="resources"><span>'+this.k('heal')+t('Настойка','Tincture')+' ×'+(p.bag.flask||0)+'</span><span>'+this.k('cast')+ready+'</span><span>'+this.k('use')+this.l(items[p.quick].name)+' ×'+(p.bag[p.quick]||0)+'</span></div><div class="hint">'+hint+'</div>'+
   (boss?'<div class="bossbar"><div class="bosslabel">'+this.l(ENEMIES.boss.name)+'<span>'+(boss.phase===1?'I':'II')+'</span></div><div class="bar"><i style="width:'+Math.max(0,boss.hp/boss.max*100)+'%"></i></div></div>':'')+
   (['warn','chase','search'].includes(s.hunt.stage)?'<div class="huntmark">'+(s.hunt.stage==='warn'?t('Камень отзывается гулом…','The stone begins to toll…'):t('Дозорный пустоты близко','The Hollow Watch is near'))+'</div>':s.hint==='safe'&&s.hunt.age<5?'<div class="huntmark">'+t('Гул затих','The toll subsides')+'</div>':'');
   if(this.lastHud!==html){this.lastHud=html;this.hud.innerHTML=html;}

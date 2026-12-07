@@ -120,7 +120,10 @@ export class View{
     const {w,s}=g,p=s.p,clock=s.time;this.timer+=dt;this.chunks(w,p);
     const exterior=!s.entered&&dist(p,w.nodes[w.start])<31;
     const n=w.nodes[s.now],boss=s.seal===w.boss,depth=n.depth;
-    this.scene.fog.density=exterior?.024:boss?.034:.060+depth*.003;
+    const heart=w.nodes[w.boss],distanceToHeart=dist(p,heart);
+    const reveal=s.bossDown?0:clamp((heart.radius+13-distanceToHeart)/10,0,1);
+    const corridorFog=.060+depth*.003;
+    this.scene.fog.density=exterior?.024:boss?.034:corridorFog*(1-reveal)+.029*reveal;
     this.scene.fog.color.setHex(exterior?0x29302f:boss?0x141b20:[0x1e211e,0x192325,0x201c24,0x11191c][depth]);
     this.sky.visible=exterior;this.scene.background=this.scene.fog.color;
     this.sky.position.set(p.x,0,p.z);
@@ -128,9 +131,15 @@ export class View{
     this.sun.intensity=exterior?2.16:boss?1.6:1.04;this.sun.color.setHex(exterior?0xd4e0db:depth===2?0xb7afc9:0xcfdbd9);
     this.sun.position.set(p.x-9,17,p.z+6);this.sun.target.position.set(p.x,0,p.z);
     this.lantern.position.set(p.x-.61*Math.cos(p.face)+.77*Math.sin(p.face),1.63,p.z+.61*Math.sin(p.face)+.77*Math.cos(p.face));this.lantern.distance=lightReach(p);this.lantern.intensity=(p.light?42:19)*(p.ward?1.15:1);
-    const nearFoe=s.enemies.filter(e=>e.hp>0&&dist(e,p)<(boss?32:15)&&(e.type!=='boss'||boss)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
-    this.accent.intensity=nearFoe?(boss?116:22):0;
-    if(nearFoe){this.accent.color.setHex(boss?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);const toward=bearing(nearFoe,p)+.40,reach=boss?4.7:2.05;this.accent.position.set(nearFoe.x+Math.sin(toward)*reach,boss?5.8:2.9,nearFoe.z+Math.cos(toward)*reach);}
+    const dormantHeart=!boss&&reveal>0?s.enemies.find(e=>e.type==='boss'&&e.hp>0):null;
+    const nearFoe=dormantHeart||s.enemies.filter(e=>e.hp>0&&dist(e,p)<(boss?32:15)&&(e.type!=='boss'||boss)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
+    const heartLight=nearFoe?.type==='boss';
+    this.accent.intensity=nearFoe?(heartLight?(boss?116:72*reveal):22):0;
+    if(nearFoe){
+      this.accent.color.setHex(heartLight?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);
+      const toward=bearing(nearFoe,p)+(dormantHeart?1.12:.40),reach=heartLight?4.7:2.05;
+      this.accent.position.set(nearFoe.x+Math.sin(toward)*reach,heartLight?5.8:2.9,nearFoe.z+Math.cos(toward)*reach);
+    }
     const lamps=(this.lamps||[]).slice().sort((a,b)=>dist(a,p)-dist(b,p));const count=this.settings.quality==='low'?2:4;
     for(let i=0;i<4;i++){const l=this.lights[i],sp=this.halos[i],v=lamps[i];sp.visible=!!v&&i<count;l.intensity=0;
       if(v&&i<count){l.position.set(v.x,v.y,v.z);l.color.setHex(v.color);l.intensity=v.power*(1+.035*Math.sin(clock*4.2+i));sp.position.copy(l.position);sp.material.color.copy(l.color);sp.scale.setScalar(1.7);}}
