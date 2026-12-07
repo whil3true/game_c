@@ -3,7 +3,7 @@ import {newRun,metaNew,context,huntSite,grant,equip,barriers} from '../src/game.
 import {fixture} from './fixtures.mjs';
 import {pilot} from './pilot.js';
 const idle=p=>({aim:p.yaw,input:{},act:''});
-export function episode(kind){
+export function episode(kind,variant=kind==='hunt-hide'?1:0){
  const seed=kind==='gate'?74:kind.startsWith('hunt')?7:81917,w=generate(seed),meta=metaNew();
  let s;
  if(kind==='gate')s=newRun(w,meta);
@@ -19,7 +19,7 @@ export function episode(kind){
        if(way.length>=3&&!way.slice(1,-1).some(k=>['haven','treasure'].includes(w.nodes[k].type)))candidates.push({n,way,len:way.length});break;
      }
    }
-   candidates.sort((a,b)=>a.len-b.len);const best=candidates[0];if(!best)throw Error('Missing legal escape fixture');
+   candidates.sort((a,b)=>a.len-b.len);const best=candidates[variant%candidates.length];if(!best)throw Error('Missing legal escape fixture');
    s.now=best.n.id;s.seen=route(w,w.start,s.now);s.edges=s.seen.slice(1).map((id,i)=>[id,s.seen[i]].sort((a,b)=>a-b).join('-'));
    s.lastVisited=s.seen.at(-2);Object.assign(s.p,{x:best.n.x,z:best.n.z,yaw:bearing(best.n,w.nodes[best.n.links[0]]),pitch:.045});s.p.face=s.p.yaw;
    return {s,destination:best.way.at(-1),start:s.now};

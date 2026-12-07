@@ -1,0 +1,39 @@
+{
+  "name": "maul",
+  "seed": 81917,
+  "windows": [
+    [
+      2,
+      9
+    ]
+  ],
+  "fps": 10,
+  "frames": 70,
+  "peak": 0.18735869228839874,
+  "trace": [
+    [
+      3.7,
+      "step"
+    ],
+    [
+      4.7,
+      "death"
+    ],
+    [
+      8,
+      "death"
+    ],
+    [
+      8,
+      "clear"
+    ]
+  ],
+  "stages": [
+    [
+      0.02,
+      "idle"
+    ]
+  ],
+  "result": null,
+  "phase": 1
+}

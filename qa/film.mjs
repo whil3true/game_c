@@ -7,8 +7,8 @@ import {episode} from './episodes.js';
 import {blank,slot} from '../src/save.js';
 // Capture actual game frames plus the production Web Audio mix at the same simulation times.
 const cuts={
- gate:[[0,5],[6,10],[13,16],[19,25],[39,44]],shield:[[6,10],[14,18],[21,26]],maul:[[2,9]],daggers:[[3,9]],
- 'hunt-rescue':[[0,6],[20,28],[45,51]],'hunt-hide':[[22,28],[53,59]],heart:[[0,5],[7,11],[19,25],[36,45]]
+ gate:[[0,5],[6,10],[12,16],[31,37],[50,54]],shield:[[1,6],[14,20]],maul:[[1,9]],daggers:[[2,10]],
+ 'hunt-rescue':[[0,5.5],[10.5,19.5],[24,29]],'hunt-hide':[[16,24],[53,59]],heart:[[0,5],[7,11],[19,25],[36,45]]
 };
 const fps=10,frameSteps=60/fps,base=process.env.GAME_URL||'http://127.0.0.1:3010/game_c/';
 await mkdir('qa/clips',{recursive:true});await mkdir('qa/results/film',{recursive:true});await mkdir('work/film',{recursive:true});
@@ -27,6 +27,7 @@ try{
    const render=a.view.render.bind(a.view),draw=a.view.r.render.bind(a.view.r);let lag=0;
    a.view.render=(ctx,dt,menu)=>{lag+=dt;if(!runClock.sample)return;if(!runClock.paint)a.view.r.render=()=>{};render(ctx,lag,menu);a.view.r.render=draw;lag=0;};
   },[name,{destination:setup.destination,start:setup.start}]);
+  const cdp=await page.context().newCDPSession(page);
   const video='work/film/'+name+'-silent.mp4';
   const ff=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',String(fps),'-i','pipe:0','-an','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p',video],{stdio:['pipe','ignore','inherit']});
   let frames=0;
@@ -40,7 +41,7 @@ try{
        c.advance();c.f++;const stage=a.g.s.hunt.stage;if(c.stages.at(-1)?.[1]!==stage)c.stages.push([+(c.f/60).toFixed(2),stage]);
      }
     },[frameSteps,keep]);
-    if(keep){const shot=await page.screenshot({type:'jpeg',quality:81});if(!ff.stdin.write(shot))await once(ff.stdin,'drain');frames++;}
+    if(keep){const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:81,captureBeyondViewport:false});if(!ff.stdin.write(Buffer.from(data,'base64')))await once(ff.stdin,'drain');frames++;}
   }
   const done=once(ff,'exit');ff.stdin.end();const [rc]=await done;if(rc!==0)throw Error('ffmpeg video '+rc);
   const audio=await page.evaluate(async()=>{
@@ -57,7 +58,7 @@ try{
   const filter=pieces.join(';')+';'+windows.map((_,i)=>'[a'+i+']').join('')+'concat=n='+windows.length+':v=0:a=1[a]';
   execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',video,'-i',wav,'-filter_complex',filter,'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','96k','-movflags','+faststart','qa/clips/'+name+'.mp4']);
   const {base64,...report}=audio;if(errors.length||!(report.peak>.001))throw Error(JSON.stringify({errors,peak:report.peak}));
-  await writeFile('qa/results/film/'+name+'.json',JSON.stringify({name,seed:setup.s.seed,windows,fps,frames,...report},null,2)+'\n');console.log(name,frames,report.peak,report.result);
+  await writeFile('qa/results/film/'+name+'.json',JSON.stringify({name,seed:setup.s.seed,layout:setup.s.layout,windows,fps,frames,...report},null,2)+'\n');console.log(name,frames,report.peak,report.result);
   await page.close();
  }
 }finally{await browser.close();}

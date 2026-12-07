@@ -44,3 +44,38 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+
+  profile:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[profile]')
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - preset: low
+            width: 1280
+            height: 720
+          - preset: medium
+            width: 1280
+            height: 720
+          - preset: high
+            width: 1920
+            height: 1080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tools/build.mjs --qa
+      - run: node qa/profile.mjs
+        env:
+          PRESET: ${{ matrix.preset }}
+          QA_WIDTH: ${{ matrix.width }}
+          QA_HEIGHT: ${{ matrix.height }}
+          BENCH_SECONDS: 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-times-${{ matrix.preset }}
+          path: qa/results/benchmark-${{ matrix.preset }}.json

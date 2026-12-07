@@ -1,0 +1,43 @@
+{
+  "name": "daggers",
+  "seed": 81917,
+  "windows": [
+    [
+      3,
+      9
+    ]
+  ],
+  "fps": 10,
+  "frames": 60,
+  "peak": 0.12392294406890869,
+  "trace": [
+    [
+      2.8,
+      "step"
+    ],
+    [
+      4.8,
+      "step"
+    ],
+    [
+      5.55,
+      "step"
+    ],
+    [
+      7,
+      "step"
+    ],
+    [
+      7.23,
+      "death"
+    ]
+  ],
+  "stages": [
+    [
+      0.02,
+      "idle"
+    ]
+  ],
+  "result": null,
+  "phase": 1
+}

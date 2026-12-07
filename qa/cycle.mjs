@@ -14,16 +14,21 @@ try{
   await page.evaluate(()=>{runClock.time=__game.last;});
   const record=await page.evaluate(outcome=>{
    const a=__game,s=a.g.s,bot=testInput.startPilot(),before={meta:structuredClone(a.data.meta),items:[...s.p.gear],hp:s.p.hp,seed:s.seed};
-   const render=a.view.render,fx=a.view.event,seen=new Set();let decisions=0,stopped=false;
+   const render=a.view.render,fx=a.view.event,seen=new Set();let decisions=0;
    // Accelerate the simulation clock and decouple drawing. Menu, input, saves, damage and loot run normally.
    a.audio.pause();a.view.render=()=>{};a.view.event=(e)=>{seen.add(e.type);};
    for(let i=0;i<20000&&a.mode==='play';i++){
      let d=bot.step();
-     if(outcome==='loss'&&(s.p.hp<100||stopped)){stopped=true;d={aim:s.p.yaw,input:{},act:''};}
+     if(outcome==='loss'){
+       const w=a.g.w,gate=w.nodes[w.gate],fight=w.nodes[gate.links.find(id=>w.nodes[id].type==='battle')];
+       const foe=s.enemies.filter(e=>e.hp>0&&e.type!=='boss'&&testInput.dist(e,s.p)<6).sort((a,b)=>testInput.dist(a,s.p)-testInput.dist(b,s.p))[0];
+       const target=foe||(s.entered?fight:gate);
+       d={aim:testInput.bearing(s.p,target),input:{z:testInput.dist(s.p,target)>1.3?1:0},act:''};
+     }
      testInput.drive(d);runClock.advance(3);decisions++;
    }
    a.view.render=render;a.view.event=fx;testInput.reset();a.lastVisual='';
-   return {before,mode:a.mode,last:a.data.last,active:!!a.data.run,finalMeta:structuredClone(a.data.meta),decisions,events:[...seen]};
+   return {before,mode:a.mode,last:a.data.last,active:!!a.data.run,finalMeta:structuredClone(a.data.meta),simulatedSeconds:s.time,decisions,events:[...seen]};
   },outcome);
   await realtime(page);assert.equal(record.mode,'result',JSON.stringify(record));assert.equal(record.last.outcome,outcome,JSON.stringify(record));assert.equal(record.active,false);
   await page.locator('[data-act=new]').waitFor();await mkdir('qa/frames',{recursive:true});await page.screenshot({path:'qa/frames/'+outcome+'.jpg',quality:88});

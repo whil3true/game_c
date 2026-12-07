@@ -21,46 +21,54 @@
       "mode": "result",
       "last": {
         "outcome": "win",
-        "time": 273.5666666667465,
+        "time": 548.3666666664966,
         "stats": {
-          "kills": 20,
-          "clears": 6,
+          "kills": 34,
+          "clears": 11,
           "secrets": 0,
-          "found": 0,
-          "earned": 89
+          "found": 2,
+          "earned": 118
         },
-        "explored": 26,
-        "weapon": "lance",
+        "explored": 34,
+        "weapon": "hammer",
         "shield": "buckler",
         "spell": "cinder",
-        "relics": [],
+        "relics": [
+          "root",
+          "briar"
+        ],
         "seed": 7
       },
       "active": false,
       "finalMeta": {
-        "shards": 89,
+        "shards": 118,
         "unlocked": [],
         "runs": 1,
         "wins": 1
       },
-      "decisions": 5475,
+      "simulatedSeconds": 548.3666666664966,
+      "decisions": 10973,
       "events": [
         "gate",
         "loot",
         "seal",
         "magic",
         "hit",
-        "swing",
         "threat",
-        "death",
         "step",
         "blow",
-        "clear",
-        "warning",
-        "safe",
+        "swing",
+        "death",
         "hurt",
-        "pulse",
+        "block",
+        "clear",
         "use",
+        "warning",
+        "hunter",
+        "depart",
+        "safe",
+        "stone",
+        "pulse",
         "phase",
         "end"
       ]
@@ -68,7 +76,7 @@
     {
       "before": {
         "meta": {
-          "shards": 89,
+          "shards": 118,
           "unlocked": [],
           "runs": 1,
           "wins": 1
@@ -84,15 +92,15 @@
       "mode": "result",
       "last": {
         "outcome": "loss",
-        "time": 31.733333333332812,
+        "time": 28.416666666666334,
         "stats": {
-          "kills": 2,
+          "kills": 0,
           "clears": 0,
           "secrets": 0,
           "found": 0,
-          "earned": 2
+          "earned": 0
         },
-        "explored": 3,
+        "explored": 2,
         "weapon": "vigil",
         "shield": "buckler",
         "spell": "cinder",
@@ -101,24 +109,18 @@
       },
       "active": false,
       "finalMeta": {
-        "shards": 91,
+        "shards": 118,
         "unlocked": [],
         "runs": 2,
         "wins": 1
       },
-      "decisions": 635,
+      "simulatedSeconds": 28.416666666666334,
+      "decisions": 569,
       "events": [
         "gate",
-        "magic",
-        "hit",
         "threat",
-        "step",
-        "blow",
-        "swing",
-        "death",
-        "seal",
-        "block",
         "hurt",
+        "blow",
         "end"
       ]
     }
@@ -131,7 +133,7 @@
       "cinder"
     ],
     "meta": {
-      "shards": 91,
+      "shards": 118,
       "unlocked": [],
       "runs": 2,
       "wins": 1
