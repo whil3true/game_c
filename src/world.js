@@ -100,10 +100,10 @@ function plan(seed) {
 const point=(n,r,a)=>({x:n.x+r*Math.cos(a),z:n.z+r*Math.sin(a)});
 function construct(world) {
   const walls=[], passages=[], bucket=new Map();
-  function wall(a,b,owner,kind='wall') {
-    const s={a,b,owner,kind}; walls.push(s);
-    for(let x=Math.floor(Math.min(a.x,b.x)/12);x<=Math.floor(Math.max(a.x,b.x)/12);x++)
-      for(let z=Math.floor(Math.min(a.z,b.z)/12);z<=Math.floor(Math.max(a.z,b.z)/12);z++){
+  function wall(a,b,owner,kind='wall',radius=0) {
+    const s={a,b,owner,kind,radius}; walls.push(s);
+    for(let x=Math.floor((Math.min(a.x,b.x)-radius)/12);x<=Math.floor((Math.max(a.x,b.x)+radius)/12);x++)
+      for(let z=Math.floor((Math.min(a.z,b.z)-radius)/12);z<=Math.floor((Math.max(a.z,b.z)+radius)/12);z++){
         const key=x+','+z;if(!bucket.has(key)) bucket.set(key,[]);bucket.get(key).push(s);
       }
     return s;
@@ -139,6 +139,24 @@ function construct(world) {
     const rim=[da.left,da.right,db.left,db.right];
     passages.push({a,b,rim,walls:[wall(da.right,db.left,a,'passage'),wall(db.right,da.left,b,'passage')]});
   }
+  function pillar(s,t,offset,radius){
+    const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,len=Math.hypot(dx,dz);
+    const pt={x:s.a.x+dx*t-dz*offset/len,z:s.a.z+dz*t+dx*offset/len};
+    wall(pt,pt,s.owner,'pier',radius);
+  }
+  for(const n of world.nodes){
+    for(const [i,s] of n.walls.entries())if(n.type!=='outside'&&(i+n.variant)%3===0&&dist(s.a,s.b)>2)pillar(s,.5,.36,.57);
+    for(const d of n.doors)if(['battle','elite','boss','haven','treasure','altar'].includes(n.type)||n.type==='gate'&&d.id===world.start){
+      const len=dist(d.left,d.right),side= n.type==='gate'?.88:.59;
+      for(const delta of [-.42,len+.42])pillar(d.bar,delta/len,0,side);
+    }
+    if(['altar','haven','treasure','secret'].includes(n.type))wall(n,n,n.id,'furniture',.82);
+  }
+  for(const pass of passages)for(const s of pass.walls){
+    const ext=world.nodes[pass.a].type==='outside'||world.nodes[pass.b].type==='outside';
+    const count=Math.max(1,Math.floor(dist(s.a,s.b)/6.2));
+    for(let i=0;i<count;i++)pillar(s,(i+.5)/count,ext?0:-.32,.64);
+  }
   return Object.assign(world,{walls,passages,bucket});
 }
 export function generate(seed) {
@@ -171,9 +189,10 @@ export function move(world,p,dx,dz,r=.4,bars=[]) {
   const parts=Math.max(1,Math.ceil(Math.hypot(dx,dz)/Math.max(.15,r*.75)));
   for(let k=0;k<parts;k++) {
     p.x+=dx/parts;p.z+=dz/parts;
-    for(const s of [...nearWalls(world,p,r),...bars]) {
+    for(const s of [...nearWalls(world,p,r+.60),...bars]) {
       const q=nearestOn(s,p),vx=p.x-q.x,vz=p.z-q.z,d=Math.hypot(vx,vz);
-      if(d<r&&d>.000001){p.x+=vx*(r-d)/d;p.z+=vz*(r-d)/d;}
+      const limit=r+(s.radius||(s.kind==='wall'||s.kind==='passage'?.47:0));
+      if(d<limit&&d>.000001){p.x+=vx*(limit-d)/d;p.z+=vz*(limit-d)/d;}
     }
   }
 }

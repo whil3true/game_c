@@ -170,7 +170,7 @@ export class View{
     const stones=[...nearWalls(g.w,p,length+1)];let radius=max;
     for(let d=.12;d<=max+.01;d+=.12){
       const q={x:target.x-sx*d,z:target.z-sz*d};
-      if(stones.some(s=>dist(q,nearestOn(s,q))<.52)){radius=Math.max(.12,d-.19);break;}
+      if(stones.some(s=>dist(q,nearestOn(s,q))<.25+(s.radius||.43))){radius=Math.max(.12,d-.19);break;}
     }
     if(!this.cameraReady)this.camDistance=radius;
     else this.camDistance=radius<this.camDistance?radius:this.camDistance+(radius-this.camDistance)*(1-Math.exp(-dt*9));

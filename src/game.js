@@ -226,7 +226,7 @@ function updatePlayer(g,dt,input) {
     p.step+=speed*dt;p.motion=speed;
   }
   else p.motion=0;
-  if(!p.stDelay&&!p.blocking&&(!a||a.kind==='use'))p.st=Math.min(100,p.st+dt*26*(has(p,'spring')?1.25:1));
+  if(!p.stDelay&&(!a||a.kind==='use'))p.st=Math.min(100,p.st+dt*26*(p.blocking?.32:1)*(has(p,'spring')?1.25:1));
 }
 function discover(g) {
   const {w,s}=g,p=s.p,n=nearest(w,p),prior=s.now;
@@ -395,6 +395,11 @@ export function tick(g,dt,input={}) {
   const s=g.s;if(s.outcome)return;
   s.time+=dt;g.bars=barriers(g.w,s);
   if(s.warning)s.warning.t-=dt;
-  updatePlayer(g,dt,input);discover(g);g.bars=barriers(g.w,s);hunt(g,dt);foes(g,dt);missiles(g,dt);clear(g);
+  updatePlayer(g,dt,input);discover(g);g.bars=barriers(g.w,s);hunt(g,dt);foes(g,dt);
+  for(const e of s.enemies){
+    if(e.hp<=0)continue;const d=dist(e,s.p),r=e.type==='boss'?1.68:e.type==='guardian'?.82:.61;
+    if(d<r&&d>.0001)move(g.w,s.p,(s.p.x-e.x)*(r-d)/d,(s.p.z-e.z)*(r-d)/d,.43,g.bars);
+  }
+  missiles(g,dt);clear(g);
 }
 
