@@ -1,0 +1,112 @@
+name: Build and verify Game C
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node tools/check.mjs
+      - name: Verify the downloadable archive against the clean build
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          version = json.loads(pathlib.Path("package.json").read_text())["version"]
+          with zipfile.ZipFile("builds/Game-C-" + version + ".zip") as archive:
+              assert archive.namelist() == ["Game-C.html"]
+              assert archive.read("Game-C.html") == pathlib.Path("dist/offline/Game-C.html").read_bytes()
+          PY
+      - run: npx playwright-core install --with-deps chromium
+      - run: node qa/smoke.mjs
+      - run: node qa/distribution.mjs
+      - name: Play a complete descent and restore live saves
+        run: |
+          node tools/build.mjs --qa
+          node tools/serve.mjs work/qa-build 3010 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --silent --show-error --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3010/game_c/ --output /dev/null
+          node qa/cycle.mjs
+          node qa/continuity.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-c-browser-qa
+          path: |
+            qa/results/browser-cycle.json
+            qa/results/continuity.json
+            qa/frames/win.jpg
+            qa/frames/loss.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-c-web
+          path: dist/game_c/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-c-offline
+          path: dist/offline/Game-C.html
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        with:
+          path: dist/game_c/
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+
+  profile:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[profile]')
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - preset: low
+            width: 1280
+            height: 720
+          - preset: medium
+            width: 1280
+            height: 720
+          - preset: high
+            width: 1920
+            height: 1080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tools/build.mjs --qa
+      - run: node qa/profile.mjs
+        env:
+          PRESET: ${{ matrix.preset }}
+          QA_WIDTH: ${{ matrix.width }}
+          QA_HEIGHT: ${{ matrix.height }}
+          BENCH_SECONDS: 60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-times-${{ matrix.preset }}
+          path: qa/results/benchmark-${{ matrix.preset }}.json

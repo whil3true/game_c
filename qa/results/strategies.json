@@ -1,0 +1,185 @@
+{
+  "method": "Known route and identical controller for each seed and family. Starts with the chosen base weapon. After 12 seconds without inflicting damage in a sealed encounter the pilot briefly commits to attacks. All movement, damage, loot and stamina obey the normal game rules. Limit 20 minutes.",
+  "results": [
+    {
+      "seed": 7,
+      "weapon": "vigil",
+      "exchanges": 2,
+      "outcome": "loss",
+      "seconds": 384,
+      "kills": 25,
+      "cleared": 9,
+      "endingHP": 0
+    },
+    {
+      "seed": 7,
+      "weapon": "twins",
+      "exchanges": 1,
+      "outcome": "loss",
+      "seconds": 420,
+      "kills": 24,
+      "cleared": 8,
+      "endingHP": 0
+    },
+    {
+      "seed": 7,
+      "weapon": "slab",
+      "exchanges": 0,
+      "outcome": "win",
+      "seconds": 378,
+      "kills": 35,
+      "cleared": 12,
+      "endingHP": 75
+    },
+    {
+      "seed": 7,
+      "weapon": "hammer",
+      "exchanges": 1,
+      "outcome": "win",
+      "seconds": 478,
+      "kills": 38,
+      "cleared": 13,
+      "endingHP": 97
+    },
+    {
+      "seed": 7,
+      "weapon": "lance",
+      "exchanges": 0,
+      "outcome": "win",
+      "seconds": 403,
+      "kills": 35,
+      "cleared": 12,
+      "endingHP": 97
+    },
+    {
+      "seed": 7,
+      "weapon": "cleaver",
+      "exchanges": 5,
+      "outcome": "loss",
+      "seconds": 398,
+      "kills": 28,
+      "cleared": 9,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "vigil",
+      "exchanges": 2,
+      "outcome": "loss",
+      "seconds": 325,
+      "kills": 14,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "twins",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 354,
+      "kills": 15,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "slab",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 387,
+      "kills": 32,
+      "cleared": 11,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "hammer",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 338,
+      "kills": 18,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "lance",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 382,
+      "kills": 27,
+      "cleared": 9,
+      "endingHP": 0
+    },
+    {
+      "seed": 29,
+      "weapon": "cleaver",
+      "exchanges": 1,
+      "outcome": "loss",
+      "seconds": 320,
+      "kills": 19,
+      "cleared": 7,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "vigil",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 314,
+      "kills": 17,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "twins",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 377,
+      "kills": 18,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "slab",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 345,
+      "kills": 25,
+      "cleared": 8,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "hammer",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 310,
+      "kills": 18,
+      "cleared": 6,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "lance",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 370,
+      "kills": 25,
+      "cleared": 8,
+      "endingHP": 0
+    },
+    {
+      "seed": 74,
+      "weapon": "cleaver",
+      "exchanges": 0,
+      "outcome": "loss",
+      "seconds": 284,
+      "kills": 16,
+      "cleared": 5,
+      "endingHP": 0
+    }
+  ]
+}

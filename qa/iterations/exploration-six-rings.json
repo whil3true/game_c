@@ -1,0 +1,109 @@
+{
+  "method": "Depth-first local exits, fixed seeds, free movement and ordinary combat. No idle time or human deliberation. A simulation, not observed human playtime.",
+  "results": [
+    {
+      "seed": 7,
+      "shortestSites": 26,
+      "blindWaypoints": 61,
+      "blindPathMetres": 2225,
+      "outcome": "win",
+      "seconds": 577.7,
+      "waypointsReached": 59,
+      "explored": 50,
+      "kills": 33,
+      "clears": 11,
+      "weapon": "lance"
+    },
+    {
+      "seed": 24,
+      "shortestSites": 30,
+      "blindWaypoints": 61,
+      "blindPathMetres": 2201,
+      "outcome": "win",
+      "seconds": 667,
+      "waypointsReached": 59,
+      "explored": 47,
+      "kills": 46,
+      "clears": 13,
+      "weapon": "hammer"
+    },
+    {
+      "seed": 29,
+      "shortestSites": 26,
+      "blindWaypoints": 145,
+      "blindPathMetres": 5248,
+      "outcome": "win",
+      "seconds": 1301.25,
+      "waypointsReached": 143,
+      "explored": 92,
+      "kills": 72,
+      "clears": 22,
+      "weapon": "lance"
+    },
+    {
+      "seed": 74,
+      "shortestSites": 20,
+      "blindWaypoints": 123,
+      "blindPathMetres": 4370,
+      "outcome": "win",
+      "seconds": 1080.7,
+      "waypointsReached": 121,
+      "explored": 73,
+      "kills": 62,
+      "clears": 17,
+      "weapon": "slab"
+    },
+    {
+      "seed": 81917,
+      "shortestSites": 41,
+      "blindWaypoints": 147,
+      "blindPathMetres": 5275,
+      "outcome": "win",
+      "seconds": 1290.55,
+      "waypointsReached": 145,
+      "explored": 96,
+      "kills": 88,
+      "clears": 26,
+      "weapon": "slab"
+    },
+    {
+      "seed": 235,
+      "shortestSites": 21,
+      "blindWaypoints": 131,
+      "blindPathMetres": 4792,
+      "outcome": "win",
+      "seconds": 1146.35,
+      "waypointsReached": 129,
+      "explored": 76,
+      "kills": 53,
+      "clears": 15,
+      "weapon": "slab"
+    },
+    {
+      "seed": 1104,
+      "shortestSites": 22,
+      "blindWaypoints": 64,
+      "blindPathMetres": 2280,
+      "outcome": "win",
+      "seconds": 598.25,
+      "waypointsReached": 62,
+      "explored": 43,
+      "kills": 31,
+      "clears": 11,
+      "weapon": "lance"
+    },
+    {
+      "seed": 2026,
+      "shortestSites": 24,
+      "blindWaypoints": 159,
+      "blindPathMetres": 5944,
+      "outcome": "win",
+      "seconds": 1438.3,
+      "waypointsReached": 157,
+      "explored": 107,
+      "kills": 80,
+      "clears": 24,
+      "weapon": "slab"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+import {T,group,loft,rod,plate,box,ring,bake,shape,geometry} from './mesh.js';
+import {TAU,dist,random} from './world.js';
+const as=[0xbba880,0x849f9b,0x907f93,0x687d78];
+function faceGroup(parent,a,b){const g=group(parent,(a.x+b.x)/2,0,(a.z+b.z)/2);g.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);return g;}
+function floor(root,mat,points,center,y=0){
+  const pos=[],uv=[];const pts=points.map(v=>[v.x,y,v.z]),C=[center.x,y,center.z];
+  for(let i=0;i<pts.length;i++){
+    let a=pts[i],b=pts[(i+1)%pts.length];
+    const cross=(a[2]-C[2])*(b[0]-C[0])-(a[0]-C[0])*(b[2]-C[2]);if(cross<0)[a,b]=[b,a];
+    pos.push(...C,...a,...b);for(const v of [C,a,b])uv.push(v[0]/4.8,v[2]/4.8);
+  }
+  shape(root,geometry(pos,uv),mat);
+}
+function wall(root,m,s,depth,height,variant){
+  const len=dist(s.a,s.b),g=faceGroup(root,s.a,s.b),h=height;
+  const gbox=box(g,m['wall'+depth],0,h*.5,0,len+.035,h,.66);
+  const ge=gbox.geometry.clone();const attr=ge.attributes.uv;
+  for(let i=0;i<attr.count;i++)attr.setXY(i,attr.getX(i)*(len/5.5),attr.getY(i)*(h/4.5));gbox.geometry=ge;
+  box(g,m.darkstone,0,.24,0,len+.06,.48,.96);box(g,m.stone,0,.52,0,len+.06,.10,1.0);
+  if(h>4){
+    box(g,depth===2?m.amethyst:m.darkstone,0,3.98,0,len+.09,.26,.83);
+    if(variant%3===0)box(g,m.trim,0,4.22,0,len+.05,.22,.85);
+    box(g,m.edge,0,h-.23,0,len+.1,.26,.92);
+  }
+  return g;
+}
+function pier(parent,m,x,z,h=5.1,r=.52,tint=m.stone){
+  const g=group(parent,x,0,z);
+  loft(g,m.darkstone,[[0,r*1.52,r*1.52],[.18,r*1.56,r*1.56],[.28,r*1.37,r*1.37],[.52,r*1.33,r*1.33],[.68,r*1.13,r*1.13]],8);
+  loft(g,tint,[[.54,r,r],[h*.26,r*.96,r*.96],[h*.58,r*.84,r*.84],[h-.52,r*.86,r*.86],[h-.39,r*1.06,r*1.06]],8);
+  for(const [y,w] of [[.72,1.09],[h*.48,.97],[h-.52,1.04]])loft(g,m.darkstone,[[y,r*w,r*w],[y+.09,r*(w+.07),r*(w+.07)]],8);
+  loft(g,m.edge,[[h-.44,r,r],[h-.27,r*1.24,r*1.24],[h-.14,r*1.38,r*1.38],[h,r*1.39,r*1.39]],8);
+  return g;
+}
+function ogive(g,m,half,spring,rise,band,deep,detail=8){
+  for(const sign of [-1,1]){
+    for(let i=0;i<detail;i++){
+      const lo=i/detail+.003,hi=(i+1)/detail-.003;
+      const p=(t,k)=>[sign*((half+k)*(1-t*t)),spring+(rise+k)*t];
+      const b=plate(g,i%4===0?m.edge:m.stone,[p(lo,0),p(hi,0),p(hi,band),p(lo,band)],deep);b.position.z=0;
+    }
+  }
+}
+function banner(parent,m,x,y,z,len,mat=m.red){
+  const g=group(parent,x,y,z);
+  plate(g,mat,[[-.36,0],[.36,0],[.34,-len*.76],[.24,-len*.93],[.023,-len],[-.11,-len*.82],[-.19,-len*.94],[-.34,-len*.79]],.048);
+  for(const s of [-1,1])rod(g,m.hem,[s*.29,-.06,.038],[s*.27,-len*.74,.038],.010,.012);
+  for(const s of [-1,1])rod(g,m.hem,[0,-.28,.04],[s*.16,-.70,.04],.016,.016);
+  rod(g,m.bronze,[-.48,.04,.025],[.48,.04,.025],.045,.045);
+}
+function sigil(g,m,x,y,z,r,kind='gold'){
+  const c=group(g,x,y,z);ring(c,m[kind],0,0,0,r,.032*r+.01,24);
+  for(const s of [-1,1]){
+    rod(c,m[kind],[0,r*1.32,0],[s*r*.55,-r*.19,0],.035*r+.009,.032*r+.008,5);
+    rod(c,m[kind],[s*r*.55,-r*.19,0],[0,-r*1.3,0],.032*r+.008,.018*r+.004,5);
+  }
+  rod(c,m[kind],[0,-r*.63,0],[0,r*.58,0],.024*r+.008);
+}
+function bowl(g,m,x,y,z,scale=1,kind='flame'){
+  const base=group(g,x,y,z);base.scale.setScalar(scale);
+  loft(base,m.bronze,[[0,.20,.20],[.085,.25,.25],[.16,.13,.13],[.28,.14,.14],[.42,.33,.33],[.49,.34,.34]],8);
+  loft(base,m[kind],[[.46,.21,.21],[.64,.17,.17,0,.035],[.82,.12,.10,0,-.035],[1.08,.005,.006,.02,.08]],6);
+  for(let i=0;i<4;i++){const a=i/4*TAU;rod(base,m.boots,[Math.sin(a)*.28,.41,Math.cos(a)*.28],[Math.sin(a)*.35,.69,Math.cos(a)*.35],.031,.006);}
+  return base;
+}
+function doorFrame(root,m,n,door,lamps,grand=false){
+  const g=faceGroup(root,door.left,door.right),half=dist(door.left,door.right)/2;
+  // Face the relief toward the approach. Wall jambs keep the full passage clear.
+  const h=grand?4.8:3.1,rise=grand?3.9:2.1, band=grand?.81:.47,px=half+.42;
+  for(const side of [-1,1]){
+    pier(g,m,side*px,0,h,grand?.71:.43);
+    if(grand)pier(g,m,side*(px+1),-.10,h+1.6,.68,m.darkstone);
+  }
+  ogive(g,m,half,h,rise,band,grand?1.85:1.04,grand?11:7);
+  for(const sideZ of [-1,1]){
+    const face=group(g,0,0,sideZ*(grand?.99:.57));if(sideZ<0)face.rotation.y=Math.PI;
+    for(const side of [-1,1]){
+      rod(face,m.bronze,[side*(half+.07),.65,0],[side*(half+.07),h+.04,0],grand?.075:.044);
+      const points=Array.from({length:10},(_,i)=>[side*(half+.035)*(1-(i/9)**2),h+(rise+.04)*i/9,.025]);
+      for(let i=1;i<points.length;i++)rod(face,m.bronze,points[i-1],points[i],grand?.077:.047);
+    }
+    const kind=n.type==='elite'||n.type==='battle'?'ember':n.type==='haven'?'aqua':n.type==='boss'?'violet':'gold';
+    sigil(face,m,0,h+rise+.09,.035,grand?.77:.32,kind);
+  }
+  if(grand){
+    for(const side of [-1,1]){
+      const x=side*(half+4.1);
+      const f=group(g,x,0,0);
+      box(f,m.wall0,0,5.08,0,5.1,10.16,2.1);
+      for(const iz of [-1,1]){
+        const face=group(f,0,0,iz*1.12);if(iz<0)face.rotation.y=Math.PI;
+        pier(face,m,-1.69,.06,11.4,.62);pier(face,m,1.69,.06,11.4,.62);
+        box(face,m.darkstone,0,7.2,.03,2.05,4.15,.22);
+        const recess=group(face,0,0,.15);ogive(recess,m,.92,7.7,1.9,.26,.32,6);
+        banner(face,m,0,8.52,.32,3.37);
+        box(face,m.trim,0,4.35,.03,4.9,.55,.44);
+        const altar=pier(face,m,0,1.06,2.04,.47);bowl(altar,m,0,2.04,0,1.55);
+        const pos=altar.localToWorld(new T.Vector3(0,3.1,0));lamps.push({x:pos.x,y:pos.y,z:pos.z,color:0xffa354,power:62});
+      }
+      for(let j=0;j<3;j++){
+        const shaft=pier(f,m,(j-1)*1.62,0,10.8+(j===1?2.45:.85),.50,m.darkstone);
+        loft(shaft,m.edge,[[10.75+(j===1?2.45:.85),.63,.63],[12.35+(j===1?2.45:.85),.07,.07]],5);
+      }
+    }
+    for(const side of [-1,1]){
+      const arc=Array.from({length:12},(_,i)=>{const t=i/11;return [side*(half+band+.02)*(1-t*t),h+(rise+band+.02)*t];});
+      plate(g,m.darkstone,[...arc,[0,10.4],[side*(half+band+1.1),10.4],[side*(half+band+1.1),h]],1.53);
+      for(const z of [-.79,.79]){
+        for(let i=0;i<3;i++)rod(g,m.stone,[side*(half+.52-i*.84),h+1.35+i*1.18,z],[side*(half+.52-i*.84),10.35,z],.081,.099,6);
+      }
+    }
+    const top=group(g,0,0,0);box(top,m.darkstone,0,10.05,0,4.05,1.65,1.9);box(top,m.edge,0,10.82,0,4.58,.26,2.03);
+    for(const z of [-1.04,1.04])sigil(top,m,0,10.05,z,.57,'gold');
+  }
+  return g;
+}
+function niche(g,m,x,z,depth,variant){
+  const c=group(g,x,0,z);if(z<0)c.rotation.y=Math.PI;
+  const h=2.18;
+  plate(c,depth===2?m.abyss:m.black,[[-.70,.57],[.70,.57],[.70,2.4],[.46,2.85],[0,3.23],[-.46,2.85],[-.70,2.4]],.09);
+  for(const sign of [-1,1]){rod(c,m.darkstone,[sign*.74,.47,.06],[sign*.74,h+.19,.06],.115,.09,7);}
+  const border=group(c,0,0,.065);ogive(border,m,.70,h+.15,.89,.13,.18,4);
+  box(c,m.edge,0,.53,.06,1.76,.17,.26);
+  if(depth===1){
+    for(let i=0;i<3;i++){const bx=(i-1)*.34,y=1.45+(i%2)*.24;
+      rod(c,m.bronze,[bx,y+.21,.14],[bx,2.49,.14],.016,.016,5);
+      loft(c,m.bronze,[[0,.155,.112],[.07,.15,.12],[.19,.079,.079],[.26,.051,.05]],7,bx,y,.14);}
+  }else if(depth>=2){
+    sigil(c,m,0,1.65,.16,.42,'bronze');
+    for(let j=0;j<3;j++)rod(c,m.amethyst,[(j-1)*.26,.62,.18],[(j-1)*.16,1.15,.095],.082,.025,5);
+  }else{
+    loft(c,m.stone,[[.68,.22,.11],[.82,.33,.13],[1.29,.21,.10],[1.63,.24,.14],[1.75,.16,.105]],7,0,0,.13);
+    loft(c,m.edge,[[1.65,.08,.08],[1.79,.15,.12],[1.98,.14,.12],[2.07,.072,.077]],6,0,0,.15);
+    for(const sign of [-1,1])rod(c,m.darkstone,[sign*.18,1.56,.25],[0,1.24,.30],.048,.033,6);
+  }
+}
+function reliquary(g,m,n){
+  const c=group(g,n.x,0,n.z),type=n.type;
+  c.rotation.y=(n.variant%7)*.4;
+  if(type==='altar'||type==='haven'){
+    const a=type==='haven'?m.jade:n.variant%2?m.amethyst:m.stone;
+    loft(c,m.darkstone,[[0,1.16,.87],[.18,1.20,.9],[.32,.93,.72]],8);
+    loft(c,a,[[.3,.81,.62],[.55,.62,.48],[.94,.57,.45],[1.06,.88,.62],[1.18,.92,.66]],8);
+    for(const side of [-1,1]){
+      rod(c,m.bronze,[side*.50,1.12,.06],[side*.43,1.62,0],.063,.052);
+      rod(c,m.gold,[side*.43,1.62,0],[side*.20,1.92,-.04],.052,.008);
+    }
+    const gem=loft(c,type==='haven'?m.aqua:m.violet,[[1.27,.02,.02],[1.52,.16,.13],[1.81,.026,.016]],5);
+    ring(c,m.bronze,0,1.59,0,.31,.023,16);gem.rotation.y=.42;
+  }else if(type==='boss'){
+    const rim=ring(c,m.trim,0,.015,0,16.9,.06,72);rim.rotation.x=Math.PI/2;
+    const ring2=ring(c,m.bronze,0,.018,0,8.1,.053,56);ring2.rotation.x=Math.PI/2;
+    for(let i=0;i<12;i++){
+      const a=i/12*TAU,s=Math.sin(a),z=Math.cos(a);
+      rod(c,m.trim,[s*8.15,.025,z*8.15],[s*16.8,.025,z*16.8],.032,.04,4);
+    }
+  }else{
+    box(c,m.darkstone,0,.14,0,1.55,.28,.96);loft(c,m.stone,[[.21,.82,.49],[.36,.74,.43],[.58,.7,.41],[.67,.79,.48]],8);
+    loft(c,m.bronze,[[.65,.78,.47],[.76,.75,.45],[.88,.59,.31],[.92,.47,.23]],8);
+    for(const x of [-.40,.40])box(c,m.trim,x,.81,0,.074,.18,.77);
+    sigil(c,m,0,.55,.47,.16,'gold');
+  }
+}
+export function nodeMesh(w,n,m){
+  const root=group(),lamps=[],depth=n.depth,outside=n.type==='outside',rng=random(n.variant+89);
+  floor(root,m['floor'+depth],n.rim,n);
+  const height=outside?1.18:n.type==='boss'?12.4:8.7+depth;
+  for(const [i,s] of n.walls.entries()){
+    const seg=wall(root,m,s,depth,height+(outside?0:(i%4)*.26),n.variant+i);
+    if(!outside&&(i+n.variant)%3===1&&dist(s.a,s.b)>2.4){
+      niche(seg,m,0,.42,depth,n.variant+i);
+    }
+    if(!outside&&(i+n.variant)%3===0&&dist(s.a,s.b)>2.0){
+      const x=0,z=.50;
+      if(n.type==='boss'||depth===2){
+        const horn=group(seg,x,0,z);for(const sign of [-1,1])rod(horn,m.amethyst,[sign*.46,.2,0],[sign*.22,3.4,.18],.29,.17,6);
+        rod(horn,m.bone,[0,3.2,.1],[.48,5.85,.45],.25,.025,5);
+      }else pier(seg,m,0,.36,height-.32,.40,depth===1?m.jade:m.stone);
+    }
+  }
+  for(const [i,d] of n.doors.entries()){
+    const grand=n.type==='gate'&&d.id===w.start;
+    const marked=grand||n.type==='gate'||['battle','elite','boss','haven','treasure','altar'].includes(n.type);
+    if(marked)doorFrame(root,m,n.type==='gate'&&!grand?w.nodes[d.id]:n,d,lamps,grand);
+    if(!outside&&!grand&&(i===0||n.type==='boss')){
+      const f=faceGroup(root,d.left,d.right),x=3.63;
+      const pillar=pier(f,m,x,0,1.55,.35);const special=n.type==='haven'?'aqua':depth===2?'violet':'flame';
+      bowl(pillar,m,0,1.55,0,.88,special);const pos=pillar.localToWorld(new T.Vector3(0,2.2,0));
+      lamps.push({x:pos.x,y:pos.y,z:pos.z,color:special==='aqua'?0x82e0c3:special==='violet'?0xcb9bcd:0xffac65,power:44});
+    }
+  }
+  if(['altar','treasure','haven','secret','elite','battle','boss'].includes(n.type)){
+    if(!['battle','elite'].includes(n.type))reliquary(root,m,n);
+    if(n.type!=='boss')lamps.push({x:n.x,y:2.9,z:n.z+.5,color:n.type==='haven'?0x83dbc6:n.type==='altar'?0xd2a7d2:0xe9ad68,power:19});
+  }
+  if(n.ramparts){
+    for(const [i,s] of n.ramparts.entries()){
+      const shell=wall(root,m,s,0,9.7+(i===1?.4:0),n.variant);
+      if(i===1){const f=pier(shell,m,0,0,12.4,.74,m.darkstone);loft(f,m.stone,[[12.4,.86,.86],[12.68,.78,.78],[14.12,.065,.09]],6);}
+    }
+  }
+  if(outside){
+    const c=group(root,n.x,0,n.z);
+    const disc=ring(c,m.trim,0,.023,0,4.45,.052,42);disc.rotation.x=Math.PI/2;
+    for(const side of [-1,1]){
+      for(let j=0;j<3;j++){
+        const x=side*(6.55+.45*j),z=5.4-j*4.8,h=3.2+j*1.2;
+        const p=pier(c,m,x,z,h,.5);loft(p,m.edge,[[h,.55,.55],[h+1,.05,.05]],5);
+      }
+    }
+    // A distant, unlit skyline beyond the cyclopean outer wall.
+    for(let i=0;i<29;i++){
+      const a=-1.52+i*.108,rad=42+rng()*24,x=Math.sin(a)*rad,z=-Math.cos(a)*rad,base=4+rng()*7,h=base+3+rng()*12;
+      if(Math.abs(x)<4)continue;
+      loft(c,m.darkstone,[[0,2.9,3.1],[base,2.4,2.5],[h,1.5,1.7],[h+2.6,.16,.3]],5,x,-.1,z);
+    }
+  }
+  bake(root);return {root,lamps};
+}
+export function passageMesh(w,pass,m){
+  const a=w.nodes[pass.a],b=w.nodes[pass.b],depth=Math.min(a.depth,b.depth),ext=a.type==='outside'||b.type==='outside',root=group(),lamps=[];
+  floor(root,m['floor'+depth],pass.rim,{x:(pass.rim[0].x+pass.rim[2].x)/2,z:(pass.rim[0].z+pass.rim[2].z)/2});
+  for(const [side,s] of pass.walls.entries()){
+    const len=dist(s.a,s.b),h=ext?1.3:9.4+depth*.7;
+    const f=wall(root,m,s,depth,h,a.variant+side);
+    const count=Math.max(1,Math.floor(len/6.2));
+    for(let j=0;j<count;j++){
+      const x=((j+.5)/count-.5)*len;
+      if(!ext){
+        pier(f,m,x,-.32,h-.12,.45,depth===1?m.jade:depth===2?m.amethyst:m.stone);
+        if((j+side+a.variant)%4===0){
+          const c=group(f,x,0,-.96);rod(c,m.bronze,[0,1.44,.55],[0,1.77,0],.07,.06,6);bowl(c,m,0,1.68,0,.81,depth===2?'violet':'flame');
+          const p=c.localToWorld(new T.Vector3(0,2.32,0));lamps.push({x:p.x,y:p.y,z:p.z,color:depth===2?0xb58ec9:0xffac63,power:33});
+        }
+      if(j<count-1&&(a.variant+j+side)%3!==0)niche(f,m,x+len/count*.5,-.41,depth,a.variant);
+      }else pier(f,m,x,0,2.9,.42);
+    }
+  }
+  if(!ext&&dist(a,b)>32&&a.variant%4!==1){
+    const center=group(root,(a.x+b.x)/2,0,(a.z+b.z)/2);center.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);
+    ogive(center,m,2.65,4.85,2.75,.43,.65,6);
+    for(const side of [-1,1])pier(center,m,side*2.85,0,4.85,.34);
+    if(a.variant%3===1)banner(center,m,1.86,5.2,.35,1.63,depth===1?m.coat:m.red);
+  }
+  bake(root);return {root,lamps};
+}
+export function rewardMesh(n,m){const g=group();reliquary(g,m,n);bake(g);return g;}
+export function sealMesh(mat){
+  const g=group();
+  const field=new T.MeshBasicMaterial({color:0xb65248,transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
+  box(g,field,0,2.15,0,5.52,4.3,.055);
+  for(const s of [-1,1]){
+    for(let j=0;j<3;j++){const h=.16+j*1.0;rod(g,mat.ember,[s*2.72,h,0],[-s*2.72,h+1.24,0],.016,.013,5);}
+  }
+  sigil(g,mat,0,2.0,0,.77,'ember');return g;
+}
+
+
+export function secretMesh(m,depth){const g=group();
+  box(g,m['wall'+depth],0,3.8,0,5.55,7.6,.41);
+  for(const side of [-1,1]){const z=side*.216;const pts=[[-.54,4,z],[-.34,3.46,z],[-.47,2.73,z],[-.19,2.26,z],[-.31,1.56,z],[-.06,.92,z]];
+    for(let i=1;i<pts.length;i++)rod(g,i===3?m.bronze:m.darkstone,pts[i-1],pts[i],.023,.018,4);
+  }
+  bake(g);return g;
+}

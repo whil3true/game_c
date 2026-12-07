@@ -1,0 +1,222 @@
+[
+  {
+    "seed": 7,
+    "layout": 2,
+    "sites": 194,
+    "visited": [
+      193,
+      155,
+      192,
+      191,
+      190,
+      152,
+      151,
+      150,
+      149,
+      148,
+      114
+    ],
+    "discoveredEdges": [
+      "155-193",
+      "155-192",
+      "191-192",
+      "190-191",
+      "152-190",
+      "151-152",
+      "150-151",
+      "149-150",
+      "148-149",
+      "114-148"
+    ],
+    "time": 128.31666666666092,
+    "roomTypes": [
+      "outside",
+      "gate",
+      "altar",
+      "treasure",
+      "battle",
+      "elite",
+      "altar",
+      "battle",
+      "junction",
+      "battle",
+      "battle"
+    ]
+  },
+  {
+    "seed": 24,
+    "layout": 2,
+    "sites": 194,
+    "visited": [
+      193,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      126,
+      125,
+      94,
+      68
+    ],
+    "discoveredEdges": [
+      "155-193",
+      "155-156",
+      "156-157",
+      "157-158",
+      "158-159",
+      "159-160",
+      "126-160",
+      "125-126",
+      "94-125",
+      "68-94"
+    ],
+    "time": 88.01666666666296,
+    "roomTypes": [
+      "outside",
+      "gate",
+      "battle",
+      "junction",
+      "junction",
+      "altar",
+      "junction",
+      "junction",
+      "junction",
+      "junction",
+      "haven"
+    ]
+  },
+  {
+    "seed": 29,
+    "layout": 2,
+    "sites": 194,
+    "visited": [
+      193,
+      155,
+      192,
+      191,
+      190,
+      152,
+      151,
+      118,
+      117,
+      116,
+      115
+    ],
+    "discoveredEdges": [
+      "155-193",
+      "155-192",
+      "191-192",
+      "190-191",
+      "152-190",
+      "151-152",
+      "118-151",
+      "117-118",
+      "116-117",
+      "115-116"
+    ],
+    "time": 114.06666666666148,
+    "roomTypes": [
+      "outside",
+      "gate",
+      "altar",
+      "battle",
+      "battle",
+      "battle",
+      "junction",
+      "junction",
+      "junction",
+      "battle",
+      "battle"
+    ]
+  },
+  {
+    "seed": 74,
+    "layout": 2,
+    "sites": 194,
+    "visited": [
+      193,
+      155,
+      192,
+      191,
+      190,
+      153,
+      152,
+      151,
+      150,
+      115,
+      114
+    ],
+    "discoveredEdges": [
+      "155-193",
+      "155-192",
+      "191-192",
+      "190-191",
+      "153-190",
+      "152-153",
+      "151-152",
+      "150-151",
+      "115-150",
+      "114-115"
+    ],
+    "time": 99.083333333329,
+    "roomTypes": [
+      "outside",
+      "gate",
+      "altar",
+      "junction",
+      "junction",
+      "battle",
+      "junction",
+      "elite",
+      "altar",
+      "treasure",
+      "battle"
+    ]
+  },
+  {
+    "seed": 81917,
+    "layout": 2,
+    "sites": 194,
+    "visited": [
+      193,
+      155,
+      156,
+      157,
+      123,
+      124,
+      125,
+      126,
+      96,
+      95,
+      68
+    ],
+    "discoveredEdges": [
+      "155-193",
+      "155-156",
+      "156-157",
+      "123-157",
+      "123-124",
+      "124-125",
+      "125-126",
+      "96-126",
+      "95-96",
+      "68-95"
+    ],
+    "time": 114.86666666666143,
+    "roomTypes": [
+      "outside",
+      "gate",
+      "battle",
+      "treasure",
+      "junction",
+      "battle",
+      "haven",
+      "battle",
+      "junction",
+      "junction",
+      "battle"
+    ]
+  }
+]

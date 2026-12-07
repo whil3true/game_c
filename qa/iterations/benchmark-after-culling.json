@@ -1,0 +1,28 @@
+{
+  "browser": "156.0.8078.79",
+  "platform": "linux",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logicalCPUs": 3,
+  "memoryGiB": 10,
+  "width": 1280,
+  "height": 720,
+  "preset": "low",
+  "seconds": 12,
+  "scenes": [
+    {
+      "name": "combat",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "internal": [
+        1088,
+        612
+      ],
+      "n": 21,
+      "elapsedMs": 12150,
+      "fps": 1.73,
+      "p95Ms": 1149.9,
+      "p99Ms": 1349.9,
+      "maxMs": 1349.9,
+      "stage": "play"
+    }
+  ]
+}

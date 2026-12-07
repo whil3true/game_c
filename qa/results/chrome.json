@@ -1,0 +1,19 @@
+{
+  "client": "chrome",
+  "version": "158.0.8127.107",
+  "viewport": [
+    1280,
+    720
+  ],
+  "checks": [
+    "WebGL2 startup",
+    "fullscreen enter and exit",
+    "pointer lock",
+    "movement",
+    "map",
+    "focus pause",
+    "save and restore menu",
+    "RU/EN"
+  ],
+  "errors": []
+}

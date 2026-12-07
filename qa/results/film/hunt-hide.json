@@ -1,0 +1,60 @@
+{
+  "name": "hunt-hide",
+  "seed": 7,
+  "layout": 2,
+  "windows": [
+    [
+      16,
+      24
+    ],
+    [
+      53,
+      59
+    ]
+  ],
+  "fps": 10,
+  "frames": 140,
+  "peak": 0.205979123711586,
+  "trace": [
+    [
+      0.02,
+      "warning"
+    ],
+    [
+      5.02,
+      "hunter"
+    ],
+    [
+      57.05,
+      "safe"
+    ]
+  ],
+  "stages": [
+    [
+      0.02,
+      "idle"
+    ],
+    [
+      0.03,
+      "warn"
+    ],
+    [
+      5.03,
+      "search"
+    ],
+    [
+      17.97,
+      "chase"
+    ],
+    [
+      22.57,
+      "search"
+    ],
+    [
+      57.07,
+      "done"
+    ]
+  ],
+  "result": null,
+  "phase": 1
+}
