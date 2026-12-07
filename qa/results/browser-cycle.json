@@ -1,0 +1,141 @@
+{
+  "browser": "156.0.8078.79",
+  "protocol": "Fresh profile. Deterministic seeds, accelerated 60 Hz simulation. DOM keyboard/mouse actions and real menu buttons. Intermediate world draws omitted. No player or encounter state assigned.",
+  "runs": [
+    {
+      "before": {
+        "meta": {
+          "shards": 0,
+          "unlocked": [],
+          "runs": 0,
+          "wins": 0
+        },
+        "items": [
+          "vigil",
+          "buckler",
+          "cinder"
+        ],
+        "hp": 100,
+        "seed": 7
+      },
+      "mode": "result",
+      "last": {
+        "outcome": "win",
+        "time": 273.5666666667465,
+        "stats": {
+          "kills": 20,
+          "clears": 6,
+          "secrets": 0,
+          "found": 0,
+          "earned": 89
+        },
+        "explored": 26,
+        "weapon": "lance",
+        "shield": "buckler",
+        "spell": "cinder",
+        "relics": [],
+        "seed": 7
+      },
+      "active": false,
+      "finalMeta": {
+        "shards": 89,
+        "unlocked": [],
+        "runs": 1,
+        "wins": 1
+      },
+      "decisions": 5475,
+      "events": [
+        "gate",
+        "loot",
+        "seal",
+        "magic",
+        "hit",
+        "swing",
+        "threat",
+        "death",
+        "step",
+        "blow",
+        "clear",
+        "warning",
+        "safe",
+        "hurt",
+        "pulse",
+        "use",
+        "phase",
+        "end"
+      ]
+    },
+    {
+      "before": {
+        "meta": {
+          "shards": 89,
+          "unlocked": [],
+          "runs": 1,
+          "wins": 1
+        },
+        "items": [
+          "vigil",
+          "buckler",
+          "cinder"
+        ],
+        "hp": 100,
+        "seed": 81917
+      },
+      "mode": "result",
+      "last": {
+        "outcome": "loss",
+        "time": 31.733333333332812,
+        "stats": {
+          "kills": 2,
+          "clears": 0,
+          "secrets": 0,
+          "found": 0,
+          "earned": 2
+        },
+        "explored": 3,
+        "weapon": "vigil",
+        "shield": "buckler",
+        "spell": "cinder",
+        "relics": [],
+        "seed": 81917
+      },
+      "active": false,
+      "finalMeta": {
+        "shards": 91,
+        "unlocked": [],
+        "runs": 2,
+        "wins": 1
+      },
+      "decisions": 635,
+      "events": [
+        "gate",
+        "magic",
+        "hit",
+        "threat",
+        "step",
+        "blow",
+        "swing",
+        "death",
+        "seal",
+        "block",
+        "hurt",
+        "end"
+      ]
+    }
+  ],
+  "next": {
+    "seed": 45013,
+    "gear": [
+      "vigil",
+      "buckler",
+      "cinder"
+    ],
+    "meta": {
+      "shards": 91,
+      "unlocked": [],
+      "runs": 2,
+      "wins": 1
+    }
+  },
+  "errors": []
+}

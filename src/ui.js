@@ -1,5 +1,5 @@
 import {local,items,unlocks,price,ENEMIES} from './content.js';
-import {maxHP,shieldOK,altarChoices,atLoot,portal,has} from './game.js';
+import {maxHP,shieldOK,altarChoices,atLoot,portal,has,hiddenDoor} from './game.js';
 import {dist} from './world.js';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={forward:['Вперёд','Forward'],back:['Назад','Back'],left:['Влево','Left'],right:['Вправо','Right'],run:['Бег','Sprint'],light:['Лёгкая атака','Light attack'],heavy:['Тяжёлая атака','Heavy attack'],block:['Блок','Block'],roll:['Перекат','Dodge'],cast:['Магия','Cast'],heal:['Лечение','Heal'],use:['Расходник','Use item'],interact:['Взаимодействие','Interact'],inventory:['Инвентарь','Inventory'],map:['Карта','Map'],pause:['Пауза','Pause']};
@@ -76,6 +76,7 @@ export class UI{
   const g=this.app.g,{w,s}=g,p=s.p,t=this.t.bind(this),n=w.nodes[s.now],boss=s.seal===w.boss? s.enemies.find(e=>e.type==='boss'):null;
   let hint='';
   if(s.bossDown&&dist(p,portal(w))<3)hint=this.k('interact')+t(' Войти в выход',' Cross the threshold');
+  else if(hiddenDoor(g))hint=this.k('interact')+t(' Осмотреть трещину',' Examine the fissure');
   else if(atLoot(g,n))hint=this.k('interact')+t(' Осмотреть',' Inspect');
   else if(!s.entered)hint=this.k('forward')+' '+t('Пройти под свод · Мышь — камера','Pass beneath the arch · Mouse to look');
   else if(s.warning?.t>0&&s.warning.id===s.now)hint=t('На камне загорается печать…','The seal gathers on the stone…');

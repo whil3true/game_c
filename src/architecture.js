@@ -180,8 +180,8 @@ export function nodeMesh(w,n,m){
   }
   for(const [i,d] of n.doors.entries()){
     const grand=n.type==='gate'&&d.id===w.start;
-    const marked=grand||['battle','elite','boss','haven','treasure','altar'].includes(n.type);
-    if(marked)doorFrame(root,m,n,d,lamps,grand);
+    const marked=grand||n.type==='gate'||['battle','elite','boss','haven','treasure','altar'].includes(n.type);
+    if(marked)doorFrame(root,m,n.type==='gate'&&!grand?w.nodes[d.id]:n,d,lamps,grand);
     if(!outside&&!grand&&(i===0||n.type==='boss')){
       const f=faceGroup(root,d.left,d.right),x=3.63;
       const pillar=pier(f,m,x,0,1.55,.35);const special=n.type==='haven'?'aqua':depth===2?'violet':'flame';
@@ -249,3 +249,11 @@ export function sealMesh(mat){
   sigil(g,mat,0,2.0,0,.77,'ember');return g;
 }
 
+
+export function secretMesh(m,depth){const g=group();
+  box(g,m['wall'+depth],0,3.8,0,5.55,7.6,.41);
+  for(const side of [-1,1]){const z=side*.216;const pts=[[-.54,4,z],[-.34,3.46,z],[-.47,2.73,z],[-.19,2.26,z],[-.31,1.56,z],[-.06,.92,z]];
+    for(let i=1;i<pts.length;i++)rod(g,i===3?m.bronze:m.darkstone,pts[i-1],pts[i],.023,.018,4);
+  }
+  bake(g);return g;
+}

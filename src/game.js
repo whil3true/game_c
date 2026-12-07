@@ -48,6 +48,7 @@ export function attackSpec(p,heavy,combo=0) {
 export function barriers(w,s) {
   const out=s.entered?[w.nodes[w.gate].doors.find(d=>d.id===w.start).bar]:[];
   if(s.seal!==null)out.push(...w.nodes[s.seal].doors.map(d=>d.bar));
+  for(const n of w.secrets)if(!s.rooms[n.id].revealed)out.push(n.hiddenWall);
   return out;
 }
 const evt=(g,type,data={})=>g.events.push({type,...data});
@@ -132,13 +133,18 @@ export function choose(g,id) {
   r.claimed=true;if(n.type==='secret'){s.stats.secrets++;pay(g,'secret'+n.id,5);}
   s.dirty=true;evt(g,'loot',{x:n.x,z:n.z});return true;
 }
+export function hiddenDoor(g) {
+  return g.w.secrets.find(n=>!g.s.rooms[n.id].revealed&&dist(g.s.p,n.doors[0].mid)<2.35);
+}
 export function atLoot(g,n) {
   const r=g.s.rooms[n.id];
-  return !r.claimed&&dist(g.s.p,n)<3.05&&(['treasure','altar','secret','haven'].includes(n.type)||(['battle','elite'].includes(n.type)&&r.status==='clear'));
+  return !r.claimed&&(n.type!=='secret'||r.revealed)&&dist(g.s.p,n)<3.05&&(['treasure','altar','secret','haven'].includes(n.type)||(['battle','elite'].includes(n.type)&&r.status==='clear'));
 }
 export function interact(g) {
   const {s,w}=g,n=w.nodes[s.now];
   if(s.bossDown&&dist(s.p,portal(w))<3){finish(g,'win');return 'end';}
+  const hidden=hiddenDoor(g);
+  if(hidden){s.rooms[hidden.id].revealed=true;s.dirty=true;action(s.p,'use',.39);evt(g,'stone',{x:hidden.x,z:hidden.z});return 'secret';}
   if(!atLoot(g,n))return null;
   options(g,n);if(n.type==='haven')s.rooms[n.id].options=['heal','flask'];
   action(s.p,'use',.32);return 'loot';
@@ -229,7 +235,8 @@ function updatePlayer(g,dt,input) {
   if(!p.stDelay&&(!a||a.kind==='use'))p.st=Math.min(100,p.st+dt*26*(p.blocking?.32:1)*(has(p,'spring')?1.25:1));
 }
 function discover(g) {
-  const {w,s}=g,p=s.p,n=nearest(w,p),prior=s.now;
+  const {w,s}=g,p=s.p,near=nearest(w,p),prior=s.now;
+  const n=near.type==='secret'&&!s.rooms[near.id].revealed?w.nodes[near.links[0]]:near;
   s.now=n.id;if(!s.seen.includes(n.id)){s.seen.push(n.id);s.dirty=true;}
   if(prior!==n.id&&w.nodes[prior].links.includes(n.id)){
     const key=[prior,n.id].sort((a,b)=>a-b).join('-');if(!s.edges.includes(key))s.edges.push(key);s.lastVisited=prior;s.dirty=true;

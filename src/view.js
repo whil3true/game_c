@@ -1,7 +1,7 @@
 import {T,library,group,free,ring,loft,rod} from './mesh.js';
-import {nodeMesh,passageMesh,rewardMesh,sealMesh} from './architecture.js';
+import {nodeMesh,passageMesh,rewardMesh,sealMesh,secretMesh} from './architecture.js';
 import {actor,animate,ragdoll,stepRagdoll} from './actors.js';
-import {dist,clamp,nearWalls,nearestOn} from './world.js';
+import {dist,clamp,nearWalls,nearestOn,nearest,turn,bearing} from './world.js';
 import {has,portal} from './game.js';
 function sky(scene){
   const g=new T.SphereGeometry(85,28,12);
@@ -34,7 +34,7 @@ export class View{
     this.r=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
     this.r.outputColorSpace=T.SRGBColorSpace;this.r.toneMapping=T.ACESFilmicToneMapping;this.r.shadowMap.type=T.PCFShadowMap;
     this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0x151b1c,.050);this.camera=new T.PerspectiveCamera(58,1,.065,140);
-    this.texVersion=0;T.DefaultLoadingManager.onLoad=()=>this.texVersion++;this.sky=sky(this.scene);this.m=library();this.clusters=new Map();this.actors=new Map();this.freeProps=new Map();this.corpses=[];this.departures=[];this.effects=[];
+    this.texVersion=0;T.DefaultLoadingManager.onLoad=()=>this.texVersion++;this.sky=sky(this.scene);this.palettes=library();this.m=this.palettes.standard;this.clusters=new Map();this.actors=new Map();this.freeProps=new Map();this.corpses=[];this.departures=[];this.effects=[];
     this.hemi=new T.HemisphereLight(0xc5d5db,0x92816d,1.05);this.scene.add(this.hemi);
     this.sun=new T.DirectionalLight(0xe4d3b8,2.1);this.scene.add(this.sun,this.sun.target);this.sun.castShadow=true;
     const sc=this.sun.shadow.camera;sc.left=sc.bottom=-12;sc.right=sc.top=12;sc.near=1;sc.far=54;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.normalBias=.035;this.sun.shadow.bias=-.00015;
@@ -52,7 +52,9 @@ export class View{
     this.shadowGeom=new T.CircleGeometry(1,16);this.camDistance=4.26;this.timer=0;this.flash=0;this.settings=settings;this.configure();
   }
   configure(){
-    const s=this.settings;this.r.toneMappingExposure=1.23*s.brightness;this.r.shadowMap.enabled=!!s.shadows&&s.quality!=='low';this.resize();
+    const s=this.settings,newPalette=s.quality==='low'?this.palettes.low:this.palettes.standard;
+    if(this.m!==newPalette){this.clear();this.m=newPalette;}
+    this.r.toneMappingExposure=1.23*s.brightness;this.r.shadowMap.enabled=!!s.shadows&&s.quality!=='low';this.resize();
   }
   resize(){const c=this.r.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;
     const scale=this.settings.scale*Math.min(devicePixelRatio,this.settings.quality==='high'?1.5:1);
@@ -127,7 +129,7 @@ export class View{
     this.lantern.position.set(p.x-.61*Math.cos(p.face)+.77*Math.sin(p.face),1.63,p.z+.61*Math.sin(p.face)+.77*Math.cos(p.face));this.lantern.distance=12*(has(p,'wick')?1.55:1)*(p.light?2:1);this.lantern.intensity=(p.light?42:19)*(p.ward?1.15:1);
     const nearFoe=s.enemies.filter(e=>e.hp>0&&dist(e,p)<(boss?32:15)&&(e.type!=='boss'||boss)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
     this.accent.intensity=nearFoe?(boss?116:22):0;
-    if(nearFoe){this.accent.color.setHex(boss?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);this.accent.position.set(nearFoe.x-2,nearFoe.type==='boss'?7.2:3.3,nearFoe.z+2.7);}
+    if(nearFoe){this.accent.color.setHex(boss?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);const toward=bearing(nearFoe,p)+.40,reach=boss?4.7:2.05;this.accent.position.set(nearFoe.x+Math.sin(toward)*reach,boss?5.8:2.9,nearFoe.z+Math.cos(toward)*reach);}
     const lamps=(this.lamps||[]).slice().sort((a,b)=>dist(a,p)-dist(b,p));const count=this.settings.quality==='low'?2:4;
     for(let i=0;i<4;i++){const l=this.lights[i],sp=this.halos[i],v=lamps[i];sp.visible=!!v&&i<count;l.intensity=0;
       if(v&&i<count){l.position.set(v.x,v.y,v.z);l.color.setHex(v.color);l.intensity=v.power*(1+.035*Math.sin(clock*4.2+i));sp.position.copy(l.position);sp.material.color.copy(l.color);sp.scale.setScalar(1.7);}}
@@ -137,9 +139,9 @@ export class View{
       const r=this.figure(key,type,v,p);r.root.visible=r.shadow.visible=true;animate(r,v,clock);r.shadow.position.set(v.x,.028,v.z);
     }
     for(const [key,r] of this.actors){if(!r.root.visible){free(r.root);r.shadow.removeFromParent();this.actors.delete(key);}}
-    const gateKey=[s.seal,s.entered].join('/');
+    const gateKey=[s.seal,s.entered,...w.secrets.map(n=>!!s.rooms[n.id].revealed)].join('/');
     if(this.gateKey!==gateKey){for(const b of this.bars)b.removeFromParent();this.bars=[];
-      for(const b of g.bars){const o=sealMesh(this.m);o.position.set((b.a.x+b.b.x)/2,0,(b.a.z+b.b.z)/2);o.rotation.y=-Math.atan2(b.b.z-b.a.z,b.b.x-b.a.x);this.scene.add(o);this.bars.push(o);}
+      for(const b of g.bars){const o=b.kind==='secret'?secretMesh(this.m,w.nodes[b.owner].depth):sealMesh(this.m);o.userData.bar=b;o.position.set((b.a.x+b.b.x)/2,0,(b.a.z+b.b.z)/2);o.rotation.y=-Math.atan2(b.b.z-b.a.z,b.b.x-b.a.x);this.scene.add(o);this.bars.push(o);}
       this.gateKey=gateKey;
     }
     for(const o of this.bars)o.visible=dist(o.position,p)<47;
@@ -161,13 +163,45 @@ export class View{
     this.corpses=this.corpses.filter(d=>{if(d.life>0)return true;for(const b of d.parts)b.mesh.removeFromParent();free(d.source.root);return false;});
     this.flash=Math.max(0,this.flash-dt);
     this.positionCamera(g,dt,menu);
+    // A magical curtain in the camera boom must leave the character unobscured.
+    for(const o of this.bars){
+      const b=o.userData.bar,nx=b.b.z-b.a.z,nz=b.a.x-b.b.x;
+      const side=v=>(v.x-b.a.x)*nx+(v.z-b.a.z)*nz;
+      if(b.kind!=='secret'&&side(p)*side(this.camera.position)<0&&dist(nearestOn(b,p),p)<5.4)o.visible=false;
+    }
+    if(!exterior)this.cullInterior(w,p);
     this.r.render(this.scene,this.camera);
+  }
+  cullInterior(w,p){
+    const c=this.camera.position,angle=bearing(c,p),half=Math.atan(Math.tan(this.camera.fov*Math.PI/360)*this.camera.aspect)+.33;
+    const visited=new Set(),starts=[];
+    for(const point of [p,c]){
+      const n=nearest(w,point);
+      if(dist(point,n)<=n.radius+.9)starts.push('n'+n.id);
+      for(const link of w.sightCells.get('n'+n.id)){
+        const d=link.door,other=w.nodes[d.id],q=nearestOn({a:n,b:other},point);
+        if(dist(point,q)<3.8&&dist(point,n)>n.radius-2.8)starts.push(link.key);
+      }
+    }
+    if(!starts.length)starts.push('n'+nearest(w,p).id);
+    function walk(key,lo,hi,from,depth){
+      visited.add(key);if(depth>=5)return;
+      for(const {key:next,door} of w.sightCells.get(key)){
+        if(next===from||dist(c,door.mid)>58)continue;
+        if(dist(c,door.mid)<3.8){walk(next,lo,hi,key,depth+1);continue;}
+        const mid=turn(bearing(c,door.mid)-angle),a=mid+turn(bearing(c,door.left)-bearing(c,door.mid)),b=mid+turn(bearing(c,door.right)-bearing(c,door.mid));
+        const l=Math.max(lo,Math.min(a,b)-.13),h=Math.min(hi,Math.max(a,b)+.13);
+        if(l<h)walk(next,l,h,key,depth+1);
+      }
+    }
+    for(const key of new Set(starts))walk(key,-half,half,null,0);
+    for(const [key,item] of this.clusters)item.root.visible=visited.has(key);
   }
   positionCamera(g,dt,menu){
     const p=g.s.p,yaw=p.yaw+(menu?.15:0),sx=Math.sin(yaw),sz=Math.cos(yaw),cx=-Math.cos(yaw),cz=sx;
     const shoulder=menu?.85:.32,target={x:p.x+cx*shoulder,z:p.z+cz*shoulder};
     const length=menu?5.8:4.16,max=length*Math.cos(p.pitch),raise=(menu?1.12:.64)+length*Math.sin(p.pitch);
-    const stones=[...nearWalls(g.w,p,length+1)];let radius=max;
+    const stones=[...nearWalls(g.w,p,length+1),...g.bars.filter(s=>s.kind==='secret')];let radius=max;
     for(let d=.12;d<=max+.01;d+=.12){
       const q={x:target.x-sx*d,z:target.z-sz*d};
       if(stones.some(s=>dist(q,nearestOn(s,q))<.25+(s.radius||.43))){radius=Math.max(.12,d-.19);break;}

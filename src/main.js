@@ -1,6 +1,6 @@
 import {generate,clamp} from './world.js';
 import {newRun,context,barriers,tick,strike,dodge,cast,consume,equip,interact,choose,buy} from './game.js';
-import {readSave,writeSave,closeRun} from './save.js';
+import {readSave,slot,closeRun} from './save.js';
 import {View} from './view.js';
 import {Sound} from './audio.js';
 import {UI} from './ui.js';
@@ -9,13 +9,27 @@ const stored=(()=>{try{return window.localStorage;}catch{return null;}})();
 const systemLang=navigator.language?.startsWith('en')?'en':'ru',loaded=readSave(stored,systemLang);
 class App{
  constructor(){
-  this.data=loaded.data;this.storageFault=!!loaded.issue;this.mode='menu';this.parent='menu';this.down=new Set();this.ui=new UI(this);
+  this.data=loaded.data;this.lastStored=loaded.raw;this.storageFault=!!loaded.issue;this.mode='menu';this.parent='menu';this.down=new Set();this.ui=new UI(this);
   this.view=new View(canvas,this.data.settings);this.audio=new Sound(this.data.settings);this.attract();this.ui.draw();this.listen();this.last=performance.now();this.acc=0;this.nextSave=0;this.hudClock=0;this.startLoop();
   if(this.storageFault)this.storageWarning();
  }
  attract(){const w=generate(81917);this.g=context(w,newRun(w,{unlocked:[]}),this.data.meta);this.g.s.p.pitch=.08;}
  storageWarning(){notice.textContent=this.ui.t('Локальное сохранение недоступно или повреждено. Этот сеанс работает в памяти.','Local save is unavailable or damaged. This session uses memory.');}
- save(){if(this.storageFault){this.storageWarning();return false;}if(!writeSave(stored,this.data)){this.storageFault=true;this.storageWarning();return false;}return true;}
+ save(){
+  if(this.storageFault){this.storageWarning();return false;}
+  try{
+    if(stored.getItem(slot)!==this.lastStored){this.syncStorage();return false;}
+    const raw=JSON.stringify(this.data);stored.setItem(slot,raw);this.lastStored=raw;return true;
+  }catch{this.storageFault=true;this.storageWarning();return false;}
+ }
+ syncStorage(){
+  const current=readSave(stored,systemLang);
+  if(current.issue){this.storageFault=true;this.storageWarning();return;}
+  if(current.raw===this.lastStored)return;
+  this.mode='menu';this.parent='menu';this.down.clear();this.audio.pause();if(document.pointerLockElement)document.exitPointerLock();
+  this.data=current.data;this.lastStored=current.raw;this.view.settings=this.audio.s=this.data.settings;this.view.configure();this.attract();this.ui.draw();
+  notice.textContent=this.ui.t('Сохранение обновлено в другой вкладке. Открыта актуальная запись.','Another tab updated the save. The latest record is loaded.');
+ }
  seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
  start(fresh){
   if(fresh){const w=generate(this.seed());this.data.run=newRun(w,this.data.meta);this.g=context(w,this.data.run,this.data.meta);}
@@ -28,7 +42,7 @@ class App{
   if(this.data.run===this.g.s)this.save();this.ui.draw();
  }
  resume(){
-  this.mode='play';this.down.clear();this.ui.keyPick=null;this.acc=0;this.last=performance.now();this.ui.draw();this.audio.start();
+  this.mode='play';if(!this.storageFault)notice.textContent='';this.down.clear();this.ui.keyPick=null;this.acc=0;this.last=performance.now();this.ui.draw();this.audio.start();
   try{const req=canvas.requestPointerLock?.();if(req?.catch)req.catch(()=>{this.dragLook=true;});}catch{this.dragLook=true;}
  }
  back(){const f=this.mode;
@@ -84,7 +98,8 @@ class App{
   document.addEventListener('mouseup',e=>this.down.delete('Mouse'+e.button));
   document.addEventListener('mousemove',e=>{if(this.mode!=='play'||!document.pointerLockElement&&!e.buttons)return;const p=this.g.s.p,f=this.data.settings.sensitivity*.0026;p.yaw-=e.movementX*f;p.pitch=clamp(p.pitch+e.movementY*f*.75,-.21,.87);});
   window.addEventListener('contextmenu',e=>e.preventDefault());
-  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&this.mode==='play'&&this.hadLock)this.show('pause','play');this.hadLock=!!document.pointerLockElement;});
+  document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement&&this.mode!=='play'){this.hadLock=false;document.exitPointerLock();return;}if(!document.pointerLockElement&&this.mode==='play'&&this.hadLock)this.show('pause','play');this.hadLock=!!document.pointerLockElement;});
+  window.addEventListener('storage',e=>{if(e.key===slot||e.key===null)this.syncStorage();});
   const hide=()=>{if(this.mode==='play')this.show('pause','play');};
   window.addEventListener('blur',hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});window.addEventListener('pagehide',()=>{if(this.data.run===this.g.s){if(this.g.s.outcome)closeRun(this.data,this.g.s);this.save();}});
   window.addEventListener('resize',()=>{this.view.resize();if(this.mode==='map')this.ui.map();});

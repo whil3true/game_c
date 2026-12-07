@@ -157,7 +157,18 @@ function construct(world) {
     const count=Math.max(1,Math.floor(dist(s.a,s.b)/6.2));
     for(let i=0;i<count;i++)pillar(s,(i+.5)/count,ext?0:-.32,.64);
   }
-  return Object.assign(world,{walls,passages,bucket});
+  const secrets=world.nodes.filter(n=>n.type==='secret');
+  for(const n of secrets)n.hiddenWall={...n.doors[0].bar,kind:'secret'};
+  const sightCells=new Map(world.nodes.map(n=>['n'+n.id,[]]));
+  for(const [i,p] of passages.entries()){
+    const corridor='c'+i;sightCells.set(corridor,[]);
+    for(const [a,b] of [[p.a,p.b],[p.b,p.a]]){
+      const door=world.nodes[a].doors.find(d=>d.id===b);
+      sightCells.get('n'+a).push({key:corridor,door});
+      sightCells.get(corridor).push({key:'n'+a,door});
+    }
+  }
+  return Object.assign(world,{walls,passages,bucket,secrets,sightCells});
 }
 export function generate(seed) {
   // Retain loops while rejecting seeds that give the heart a short approach.

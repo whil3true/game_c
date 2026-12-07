@@ -18,7 +18,12 @@ export function library(){
   material('bone',0xc5bca3,'rock');material('skin',0x927c69,'hide');material('flesh',0x7b605e,'hide');material('abyss',0x4d635e,'hide');material('sinew',0x857794,'hide');material('void',0x171b1c,'cloth');
   function glow(name,color,intensity){material(name,color,null,{emissive:color,emissiveIntensity:intensity,roughness:.7});}
   glow('flame',0xffaf54,2.4);glow('ember',0xff5738,1.3);glow('aqua',0x83d6be,1.25);glow('eye',0xffcd79,1.2);glow('violet',0xcd95d1,.95);
-  return dict;
+  const low={};
+  for(const [name,base] of Object.entries(dict)){
+    low[name]=new T.MeshPhongMaterial({color:base.color,map:base.map,emissive:base.emissive,emissiveIntensity:base.emissiveIntensity,
+      specular:base.metalness>0?0x33332d:0x11110f,shininess:base.metalness>0?19:5,flatShading:true});
+  }
+  return {standard:dict,low};
 }
 export function group(parent,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent?.add(g);return g;}
 export function shape(parent,geometry,mat,x=0,y=0,z=0){const m=new T.Mesh(geometry,mat);m.position.set(x,y,z);parent.add(m);return m;}
