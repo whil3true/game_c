@@ -19,10 +19,13 @@ try{
  await page.waitForFunction(()=>!!document.pointerLockElement);
  const from=(await data()).run.p;
  await page.keyboard.down('KeyW');await page.waitForFunction(([k,z])=>JSON.parse(localStorage.getItem(k)).run.p.z<z-2,[slot,from.z],{timeout:30000});await page.keyboard.up('KeyW');
- await page.mouse.move(608,390);await page.mouse.down();await page.mouse.up();await page.keyboard.press('Space');await page.keyboard.press('KeyM');await page.locator('#chart').waitFor();
+ await page.mouse.move(608,390);await page.mouse.down();await page.mouse.up();await page.keyboard.press('Space');
+ const actionAt=(await data()).run.time;
+ await page.waitForFunction(([k,t])=>{const r=JSON.parse(localStorage.getItem(k)).run;return r.time>t+.7&&r.p.act===null;},[slot,actionAt],{timeout:45000});
+ await page.keyboard.press('KeyM');await page.locator('#chart').waitFor();
  await page.keyboard.press('KeyM');await page.keyboard.press('Tab');await page.locator('[data-act=tab][data-id=spell]').click();assert.equal(await page.locator('[data-id=cinder]').count(),1);
  await page.locator('[data-act=back]').click();await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await page.locator('[data-act=quit]').waitFor();
- const before=(await data()).run;await page.locator('[data-act=quit]').click();await page.reload();await page.locator('[data-act=continue]').waitFor();
+ const before=(await data()).run;await page.locator('[data-act=quit]').click();await page.reload();await page.locator('[data-act=continue]').waitFor();assert.deepEqual((await data()).run,before);
  await page.locator('[data-act=new]').click();await page.locator('[data-act=menu]').last().click();assert.equal((await data()).run.seed,before.seed);
  await page.locator('[data-act=continue]').click();await page.keyboard.press('KeyM');await page.locator('#chart').waitFor();await page.keyboard.press('KeyM');
  await page.evaluate(()=>window.dispatchEvent(new Event('blur')));await page.locator('[data-act=quit]').click();const after=(await data()).run;

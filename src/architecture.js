@@ -193,6 +193,12 @@ export function nodeMesh(w,n,m){
     if(!['battle','elite'].includes(n.type))reliquary(root,m,n);
     if(n.type!=='boss')lamps.push({x:n.x,y:2.9,z:n.z+.5,color:n.type==='haven'?0x83dbc6:n.type==='altar'?0xd2a7d2:0xe9ad68,power:19});
   }
+  if(n.ramparts){
+    for(const [i,s] of n.ramparts.entries()){
+      const shell=wall(root,m,s,0,9.7+(i===1?.4:0),n.variant);
+      if(i===1){const f=pier(shell,m,0,0,12.4,.74,m.darkstone);loft(f,m.stone,[[12.4,.86,.86],[12.68,.78,.78],[14.12,.065,.09]],6);}
+    }
+  }
   if(outside){
     const c=group(root,n.x,0,n.z);
     const disc=ring(c,m.trim,0,.023,0,4.45,.052,42);disc.rotation.x=Math.PI/2;

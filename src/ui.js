@@ -1,5 +1,5 @@
 import {local,items,unlocks,price,ENEMIES} from './content.js';
-import {maxHP,shieldOK,altarChoices,atLoot,portal,has,hiddenDoor} from './game.js';
+import {maxHP,shieldOK,altarChoices,atLoot,portal,sensedSecrets,hiddenDoor} from './game.js';
 import {dist} from './world.js';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={forward:['Вперёд','Forward'],back:['Назад','Back'],left:['Влево','Left'],right:['Вправо','Right'],run:['Бег','Sprint'],light:['Лёгкая атака','Light attack'],heavy:['Тяжёлая атака','Heavy attack'],block:['Блок','Block'],roll:['Перекат','Dodge'],cast:['Магия','Cast'],heal:['Лечение','Heal'],use:['Расходник','Use item'],interact:['Взаимодействие','Interact'],inventory:['Инвентарь','Inventory'],map:['Карта','Map'],pause:['Пауза','Pause']};
@@ -93,7 +93,7 @@ export class UI{
   const c=document.querySelector('#chart');if(!c)return;const ctx=c.getContext('2d');const {w,s}=this.app.g;
   const cw=c.clientWidth,ch=c.clientHeight;c.width=cw*devicePixelRatio;c.height=ch*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
   const visited=s.seen.map(id=>w.nodes[id]);const known=new Set(s.seen);
-  if(has(s.p,'chalk'))for(const n of w.nodes)if(n.type==='secret'&&dist(n,s.p)<42&&!known.has(n.id))visited.push(n);
+  for(const n of sensedSecrets(w,s.p))if(!known.has(n.id))visited.push(n);
   const xs=visited.map(n=>n.x).concat(s.p.x),zs=visited.map(n=>n.z).concat(s.p.z),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   const scale=Math.min(3.2,(cw-54)/(x1-x0+12),(ch-48)/(z1-z0+12));const pt=n=>[(n.x-(x0+x1)/2)*scale+cw/2,(n.z-(z0+z1)/2)*scale+ch/2];
   ctx.strokeStyle='#25332e';ctx.lineWidth=1;for(let i=0;i<cw;i+=26){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,ch);ctx.stroke();}for(let i=0;i<ch;i+=26){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(cw,i);ctx.stroke();}

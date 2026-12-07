@@ -32,3 +32,4 @@ export function drive(dec){
 export function startPilot(){return pilot(app().g);}
 export {dist,bearing};
 
+export {director} from './episodes.js';

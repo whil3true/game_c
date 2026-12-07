@@ -1,12 +1,13 @@
 import {generate,route,dist,bearing,visible} from '../src/world.js';
-import {newRun,metaNew,context,tick,strike,dodge,consume,cast,choose,interact,equip,maxHP,attackSpec,portal} from '../src/game.js';
+import {newRun,metaNew,context,tick,strike,dodge,consume,cast,choose,interact,equip,maxHP,attackSpec,portal,hiddenDoor} from '../src/game.js';
 import {items} from '../src/content.js';
 // A route-aware test player. It knows the graph but obeys normal movement, damage, loot and stamina rules.
-export function pilot(g){
- const s=g.s,w=g.w,p=s.p,plan=route(w,w.start,w.boss),visited=new Set(),log=[];let index=1;
+export function pilot(g,waypoints){
+ const s=g.s,w=g.w,p=s.p,plan=waypoints||route(w,w.start,w.boss),visited=new Set(),log=[];let index=1;
  return {log,plan,step(){
   const target=w.nodes[plan[Math.min(index,plan.length-1)]],room=w.nodes[s.now],boss=s.enemies.find(e=>e.type==='boss'),a=p.act;
   let aim=p.yaw,act='',input={x:0,z:0,run:false,block:false},gear='',reward='';
+  if(hiddenDoor(g)&&target.type==='secret'){return {aim:p.yaw,input:{},act:'interact'};}
   if(s.bossDown){const end=portal(w);aim=bearing(p,end);if(dist(p,end)<2.6)act='interact';else input.z=1;}
   else {
    const eligible=s.enemies.filter(e=>e.hp>0&&e.type!=='guardian'&&(e.type!=='boss'||s.seal===w.boss)&&dist(p,e)<(s.seal!==null?24:7.8)&&visible(w,p,e,g.bars)).sort((a,b)=>dist(p,a)-dist(p,b));
@@ -35,9 +36,10 @@ export function pilot(g){
    }else{
      if(dist(p,target)<1.9&&index<plan.length-1){index++;log.push({t:Math.round(s.time),node:target.id,hp:Math.ceil(p.hp)});}
      const next=w.nodes[plan[Math.min(index,plan.length-1)]];
-     aim=bearing(p,next);input.z=1;input.run=p.st>67;
+     const destination=next.type==='secret'&&!s.rooms[next.id].revealed?next.doors[0].mid:next;
+     aim=bearing(p,destination);input.z=1;input.run=p.st>67;
      // Leave a cut corner via the two actual door midpoints.
-     if(!visible(w,p,next,g.bars)&&room.id!==next.id){
+     if(!visible(w,p,destination,g.bars)&&room.id!==next.id){
        const via=route(w,room.id,next.id),door=room.doors.find(d=>d.id===via[1]);
        if(door){const q=visible(w,p,door.mid,g.bars)?door.mid:room;aim=bearing(p,q);}
      }

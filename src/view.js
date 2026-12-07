@@ -2,7 +2,8 @@ import {T,library,group,free,ring,loft,rod} from './mesh.js';
 import {nodeMesh,passageMesh,rewardMesh,sealMesh,secretMesh} from './architecture.js';
 import {actor,animate,ragdoll,stepRagdoll} from './actors.js';
 import {dist,clamp,nearWalls,nearestOn,nearest,turn,bearing} from './world.js';
-import {has,portal} from './game.js';
+import {lightReach,portal} from './game.js';
+import {ENEMIES} from './content.js';
 function sky(scene){
   const g=new T.SphereGeometry(85,28,12);
   const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
@@ -43,7 +44,7 @@ export class View{
     this.lights=[];this.haloTex=haloTexture();this.halos=[];
     for(let i=0;i<4;i++){const light=new T.PointLight(0xffa45b,0,15,1.84);this.scene.add(light);this.lights.push(light);
       const sprite=new T.Sprite(new T.SpriteMaterial({map:this.haloTex,color:0xff9f40,transparent:true,opacity:.46,blending:T.AdditiveBlending,depthWrite:false}));this.scene.add(sprite);this.halos.push(sprite);}
-    this.bars=[];this.shots=new Map();this.circleGeometry=new T.RingGeometry(.87,1,32);this.bitGeometry=new T.OctahedronGeometry(.075,0);
+    this.bars=[];this.tells=new Map();this.shots=new Map();this.circleGeometry=new T.RingGeometry(.87,1,32);this.bitGeometry=new T.OctahedronGeometry(.075,0);
     this.orbGeometry=new T.IcosahedronGeometry(.18,0);this.fxMats={};
     for(const [k,col] of Object.entries({flame:0xffa85a,red:0xff6653,magic:0x9ce8d3,purple:0xd9a5dc,stone:0xc2b39a})){
       this.fxMats[k]=new T.MeshBasicMaterial({color:col,side:T.DoubleSide});
@@ -64,7 +65,7 @@ export class View{
     for(const v of this.actors.values()){free(v.root);v.shadow.removeFromParent();}this.actors.clear();
     for(const o of this.freeProps.values())free(o);this.freeProps.clear();for(const b of this.bars)b.removeFromParent();this.bars=[];
     for(const d of this.corpses){for(const b of d.parts)b.mesh.removeFromParent();free(d.source.root);}this.corpses=[];
-    for(const v of this.shots.values())v.removeFromParent();this.shots.clear();for(const e of this.effects)e.obj.removeFromParent();this.effects=[];
+    for(const v of this.tells.values())v.removeFromParent();this.tells.clear();for(const v of this.shots.values())v.removeFromParent();this.shots.clear();for(const e of this.effects)e.obj.removeFromParent();this.effects=[];
     for(const v of this.departures)free(v.r.root);this.departures=[];if(this.exit)free(this.exit);this.cameraReady=false;this.chunkAt=null;this.lastWorld=null;this.gateKey='';this.exit=null;
   }
   chunks(w,p){
@@ -126,7 +127,7 @@ export class View{
     this.hemi.intensity=exterior?1.08:boss?.82:.70;
     this.sun.intensity=exterior?2.16:boss?1.6:1.04;this.sun.color.setHex(exterior?0xd4e0db:depth===2?0xb7afc9:0xcfdbd9);
     this.sun.position.set(p.x-9,17,p.z+6);this.sun.target.position.set(p.x,0,p.z);
-    this.lantern.position.set(p.x-.61*Math.cos(p.face)+.77*Math.sin(p.face),1.63,p.z+.61*Math.sin(p.face)+.77*Math.cos(p.face));this.lantern.distance=12*(has(p,'wick')?1.55:1)*(p.light?2:1);this.lantern.intensity=(p.light?42:19)*(p.ward?1.15:1);
+    this.lantern.position.set(p.x-.61*Math.cos(p.face)+.77*Math.sin(p.face),1.63,p.z+.61*Math.sin(p.face)+.77*Math.cos(p.face));this.lantern.distance=lightReach(p);this.lantern.intensity=(p.light?42:19)*(p.ward?1.15:1);
     const nearFoe=s.enemies.filter(e=>e.hp>0&&dist(e,p)<(boss?32:15)&&(e.type!=='boss'||boss)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
     this.accent.intensity=nearFoe?(boss?116:22):0;
     if(nearFoe){this.accent.color.setHex(boss?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);const toward=bearing(nearFoe,p)+.40,reach=boss?4.7:2.05;this.accent.position.set(nearFoe.x+Math.sin(toward)*reach,boss?5.8:2.9,nearFoe.z+Math.cos(toward)*reach);}
@@ -153,8 +154,15 @@ export class View{
       this.exit=group(this.scene);const pt=portal(w);this.exit.position.set(pt.x,0,pt.z);ring(this.exit,this.m.aqua,0,1.65,0,1.56,.078,32);
       for(let i=0;i<3;i++){const r=ring(this.exit,this.m.gold,0,1.65,0,1.52+i*.1,.024,24);r.rotation.y=i*.32;}}
     if(this.exit)this.exit.rotation.y=clock*.3;
+    const threats=new Set();
+    for(const [,type,v] of actors){
+      if(v.state!=='wind'||!(type==='boss'&&v.mode===1||type==='spawn'&&v.mode===2))continue;threats.add(v.id);
+      let circle=this.tells.get(v.id);if(!circle){circle=new T.Mesh(this.circleGeometry,this.fxMats.red);circle.rotation.x=-Math.PI/2;this.scene.add(circle);this.tells.set(v.id,circle);}
+      circle.position.set(v.x,.045,v.z);circle.scale.setScalar((ENEMIES[type].range+1.6)*(.9+.1*(1-v.timer/v.wind)));
+    }
+    for(const [id,o] of this.tells)if(!threats.has(id)){o.removeFromParent();this.tells.delete(id);}
     const ids=new Set();
-    for(const q of s.shots){ids.add(q.id);let o=this.shots.get(q.id);if(!o){o=new T.Mesh(this.orbGeometry,q.who==='player'?this.m.flame:this.m.violet);this.scene.add(o);this.shots.set(q.id,o);}o.position.set(q.x,1.05,q.z);o.scale.set(1,1,1.8);o.rotation.y=q.dir;}
+    for(const q of s.shots){ids.add(q.id);let o=this.shots.get(q.id);if(!o){o=new T.Mesh(this.orbGeometry,q.who==='player'?this.m.flame:this.m.violet);this.scene.add(o);this.shots.set(q.id,o);}o.position.set(q.x,q.y??1.05,q.z);o.scale.set(1,1,1.8);o.rotation.y=q.dir;}
     for(const [id,o] of this.shots)if(!ids.has(id)){o.removeFromParent();this.shots.delete(id);}
     for(const e of this.effects){e.life-=dt;if(e.ring)e.obj.scale.setScalar(Math.max(.02,e.ring*(1-e.life/e.max)));else{e.v.y-=6*dt;e.obj.position.addScaledVector(e.v,dt);e.obj.scale.setScalar(Math.max(.05,e.life/e.max));}}
     this.effects=this.effects.filter(e=>{if(e.life<=0)e.obj.removeFromParent();return e.life>0;});
@@ -200,7 +208,10 @@ export class View{
   positionCamera(g,dt,menu){
     const p=g.s.p,yaw=p.yaw+(menu?.15:0),sx=Math.sin(yaw),sz=Math.cos(yaw),cx=-Math.cos(yaw),cz=sx;
     const shoulder=menu?.85:.32,target={x:p.x+cx*shoulder,z:p.z+cz*shoulder};
-    const length=menu?5.8:4.16,max=length*Math.cos(p.pitch),raise=(menu?1.12:.64)+length*Math.sin(p.pitch);
+    const arena=g.s.seal===g.w.boss;
+    const goalFov=arena?68:58,delta=goalFov-this.camera.fov;
+    if(Math.abs(delta)>.025){this.camera.fov+=delta*(this.cameraReady?1-Math.exp(-dt*5):1);this.camera.updateProjectionMatrix();}
+    const length=menu?5.8:arena?5.65:4.16,max=length*Math.cos(p.pitch),raise=(menu?1.12:arena?1.29:.64)+length*Math.sin(p.pitch);
     const stones=[...nearWalls(g.w,p,length+1),...g.bars.filter(s=>s.kind==='secret')];let radius=max;
     for(let d=.12;d<=max+.01;d+=.12){
       const q={x:target.x-sx*d,z:target.z-sz*d};
@@ -210,7 +221,7 @@ export class View{
     else this.camDistance=radius<this.camDistance?radius:this.camDistance+(radius-this.camDistance)*(1-Math.exp(-dt*9));
     const k=this.camDistance/max;
     this.camera.position.set(target.x-sx*this.camDistance,1.30+raise*k+2.35*(1-k)*(1-k),target.z-sz*this.camDistance);
-    const y=menu?2.48:1.57-p.pitch*1.65+(g.s.entered?0:.57);
+    const y=menu?2.48:(arena?2.45:1.57)-p.pitch*1.65+(g.s.entered?0:.57);
     this.camera.lookAt(target.x+sx*(menu?6.6:2.55)+(menu?cx*1.55:0),y,target.z+sz*(menu?6.6:2.55)+(menu?cz*1.55:0));this.cameraReady=true;
   }
 }

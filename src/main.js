@@ -33,7 +33,7 @@ class App{
  seed(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0];}
  start(fresh){
   if(fresh){const w=generate(this.seed());this.data.run=newRun(w,this.data.meta);this.g=context(w,this.data.run,this.data.meta);}
-  else{if(!this.data.run)return;const w=generate(this.data.run.seed);this.g=context(w,this.data.run,this.data.meta);}
+  else{if(!this.data.run)return;const w=generate(this.data.run.seed,this.data.run.layout??1);this.g=context(w,this.data.run,this.data.meta);}
   this.nextSave=this.g.s.time+2;this.save();this.resume();
  }
  show(mode,parent=this.mode){

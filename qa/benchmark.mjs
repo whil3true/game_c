@@ -12,10 +12,10 @@ try{
  for(const name of (process.argv.slice(2).length?process.argv.slice(2):['fork','combat','watch','boss-1','boss-2'])){
   const page=await browser.newPage({viewport:{width,height},locale:'en-US'}),data=blank('en');data.settings.quality=preset;data.settings.scale=preset==='low'?.85:1;data.settings.shadows=preset!=='low';data.settings.effects=preset!=='low';data.run=fixture(name);
   await page.addInitScript(([k,d])=>localStorage.setItem(k,JSON.stringify(d)),[slot,data]);await page.goto(address);await page.locator('[data-act=continue]').click();await page.waitForFunction(()=>__game.mode==='play'&&__game.view.lastWorld===__game.g.w);
-  await page.keyboard.down('Mouse2').catch(()=>{});await page.mouse.down({button:'right'});
+  await page.mouse.down({button:'right'});
   const metrics=await page.evaluate(async seconds=>{
     const gl=__game.view.r.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info'),gpu=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
-    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));const commands=__game.view.r.info.render;
     await frame();await frame();let prev=await frame(),start=prev,frames=[],i=0;
     while(prev-start<seconds*1000&&__game.mode==='play'){
       const now=await frame();frames.push(now-prev);prev=now;i++;
@@ -24,7 +24,7 @@ try{
       if(i%16===4)document.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF',bubbles:true}));
     }
     const sorted=frames.toSorted((a,b)=>a-b),q=f=>sorted[Math.min(sorted.length-1,Math.ceil(f*sorted.length)-1)];
-    return {gpu,internal:[gl.drawingBufferWidth,gl.drawingBufferHeight],n:frames.length,elapsedMs:Math.round(prev-start),fps:+(frames.length*1000/(prev-start)).toFixed(2),p95Ms:+q(.95).toFixed(2),p99Ms:+q(.99).toFixed(2),maxMs:+q(1).toFixed(2),stage:__game.mode};
+    return {gpu,calls:commands.calls,triangles:commands.triangles,internal:[gl.drawingBufferWidth,gl.drawingBufferHeight],n:frames.length,elapsedMs:Math.round(prev-start),fps:+(frames.length*1000/(prev-start)).toFixed(2),p95Ms:+q(.95).toFixed(2),p99Ms:+q(.99).toFixed(2),maxMs:+q(1).toFixed(2),stage:__game.mode};
   },seconds);
   report.scenes.push({name,...metrics});console.log(name,metrics.fps,metrics.p95Ms,metrics.gpu);
   await page.close();

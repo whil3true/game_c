@@ -71,6 +71,9 @@ const consumables=[
 ];
 for(const [id,ru,en,dr,de] of consumables)add(id,'use',ru,en,dr,de);
 export const unlocks=['needle','fang','toll','cairn','reed','moon','pavise','hex','glass','coal','thorn','husk','salt','bite','feather'];
+const uncommon=new Set(['slab','hammer','lance','peal','anvil','weight','sip','vial','root','scale','briar','breath','snare','flare']);
+const rare=new Set(['ward','hex','coal','glass','husk','thorn','lens','salt','bite','feather','toll','cairn','moon','pavise']);
+export const itemTier=id=>rare.has(id)?3:uncommon.has(id)||unlocks.includes(id)?2:1;
 export const price=id=>8+2*unlocks.indexOf(id);
 export const pool=(unlocked=[])=>Object.keys(items).filter(id=>!unlocks.includes(id)||unlocked.includes(id));
 export const ENEMIES={

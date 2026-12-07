@@ -1,5 +1,5 @@
-import {TAU,clamp,dist,bearing,turn,random,shuffle,nearest,move,visible,route,paths,protectedType,sealedType} from './world.js';
-import {items,families,ENEMIES,pool,unlocks,price} from './content.js';
+import {TAU,clamp,dist,bearing,turn,random,nearest,move,visible,route,paths,protectedType,sealedType} from './world.js';
+import {items,families,ENEMIES,pool,unlocks,price,itemTier} from './content.js';
 export const metaNew=()=>({shards:0,unlocked:[],runs:0,wins:0});
 export function buy(meta,id) {
   if(!unlocks.includes(id)||meta.unlocked.includes(id)||meta.shards<price(id))return false;
@@ -9,7 +9,7 @@ export function newRun(w,meta) {
   const pos=w.nodes[w.start], rng=random(w.seed^15871);
   const p={x:pos.x,z:pos.z+1,yaw:Math.PI,face:Math.PI,pitch:-.055,hp:100,st:100,weapon:'vigil',shield:'buckler',spell:'cinder',quick:'oil',
     gear:['vigil','buckler','cinder'],relics:[],bag:{flask:3,oil:1},act:null,combo:0,chain:0,spellCD:0,ward:0,wards:0,light:0,veil:0,stDelay:0,inv:0,step:0,motion:0,hits:0,blocking:false};
-  const s={seed:w.seed,p,time:0,now:w.start,seen:[w.start],edges:[],payouts:[],rooms:{},enemies:[],shots:[],serial:0,
+  const s={seed:w.seed,layout:w.layout,p,time:0,now:w.start,seen:[w.start],edges:[],payouts:[],rooms:{},enemies:[],shots:[],serial:0,
     lootPool:pool(meta.unlocked),stats:{kills:0,clears:0,secrets:0,found:0,earned:0},entered:false,seal:null,warning:null,
     hunt:{eligible:rng()<.64,stage:'idle',left:0,node:null,age:0,seenAt:0,last:null},bossDown:false,outcome:null,hint:'arrival',goal:'enter',lastVisited:w.start,dirty:true};
   for(const n of w.nodes) {
@@ -36,6 +36,8 @@ function enemy(s,n,type,i,roam) {
   s.enemies.push(e);return e;
 }
 export const has=(p,id)=>p.relics.includes(id);
+export const lightReach=p=>12*(has(p,'wick')?1.55:1)*(p.light?2:1);
+export const sensedSecrets=(w,p)=>has(p,'chalk')?w.secrets.filter(n=>dist(n,p)<42):[];
 export const maxHP=p=>100+(has(p,'root')?15:0)-(has(p,'thorn')?20:0);
 export const shieldOK=p=>p.shield&&families[items[p.weapon].family].block;
 export function attackSpec(p,heavy,combo=0) {
@@ -69,7 +71,9 @@ export function dodge(g,input={}) {
   action(p,'roll',.52,{dir});p.face=dir;p.blocking=false;evt(g,'step');return true;
 }
 function shot(g,who,origin,dir,speed,damage,kind) {
-  g.s.shots.push({id:++g.s.serial,who,x:origin.x+Math.sin(dir)*.55,z:origin.z+Math.cos(dir)*.55,dir,speed,damage,kind,ttl:2.5});
+  const y=who==='player'?1.12:origin.type==='boss'?3.05:1.28;
+  const vy=who==='player'?-speed*Math.tan(clamp(g.s.p.pitch+.035,-.48,.78)):speed*(1.06-y)/Math.max(1,dist(origin,g.s.p));
+  g.s.shots.push({id:++g.s.serial,who,y,vy,x:origin.x+Math.sin(dir)*.55,z:origin.z+Math.cos(dir)*.55,dir,speed,damage,kind,ttl:2.5});
 }
 export function cast(g) {
   const {p}=g.s;if(p.act||p.spellCD>0||!expend(p,13))return false;
@@ -107,7 +111,10 @@ export function grant(s,id) {
 }
 function options(g,n) {
   const s=g.s,r=s.rooms[n.id],rng=random(s.seed^Math.imul(n.id+1,72677));if(r.options.length)return;
-  const eligible=shuffle(s.lootPool.filter(id=>!s.p.gear.includes(id)&&!s.p.relics.includes(id)),rng);
+  const depth=n.depth+(n.type==='elite'?1:0);
+  const eligible=s.lootPool.filter(id=>!s.p.gear.includes(id)&&!s.p.relics.includes(id))
+    .map(id=>({id,rank:rng()**(1/(1+depth*(itemTier(id)-1)*1.6))}))
+    .sort((a,b)=>b.rank-a.rank).map(v=>v.id);
   const pick=kind=>eligible.find(id=>items[id].kind===kind);
   if(n.type==='altar'){
     const pairs=[['heal',pick('relic')],['tithe',pick('spell')||'oil'],['offering','flask'],['respite',pick('weapon')||'dust']];
@@ -125,7 +132,7 @@ export const altarChoices={
 export function choose(g,id) {
   const {s,w}=g,n=w.nodes[s.now],r=s.rooms[n.id];if(!r?.options.includes(id)||r.claimed||!atLoot(g,n))return false;
   if(id==='tithe'&&s.p.hp<=12)return false;
-  if(id==='heal')s.p.hp=Math.min(maxHP(s.p),s.p.hp+38);
+  if(id==='heal')s.p.hp=Math.min(maxHP(s.p),s.p.hp+38*(has(s.p,'husk')?.75:1));
   else if(id==='tithe'){s.p.hp-=12;pay(g,'tithe'+n.id,8);}
   else if(id==='offering')pay(g,'offer'+n.id,6);
   else if(id==='respite'){s.p.spellCD=0;s.p.light=35;}
@@ -388,10 +395,10 @@ function foes(g,dt) {
 function missiles(g,dt) {
   const s=g.s;
   s.shots=s.shots.filter(q=>{
-    const old={x:q.x,z:q.z};q.x+=Math.sin(q.dir)*q.speed*dt;q.z+=Math.cos(q.dir)*q.speed*dt;q.ttl-=dt;
-    if(q.ttl<=0||!visible(g.w,old,q,g.bars))return false;
-    if(q.who==='enemy'&&dist(q,s.p)<.73){harm(g,old,q.damage);return false;}
-    if(q.who==='player')for(const e of s.enemies)if(e.hp>0&&dist(q,e)<(e.type==='boss'?2.15:.72)){
+    const old={x:q.x,z:q.z};q.x+=Math.sin(q.dir)*q.speed*dt;q.z+=Math.cos(q.dir)*q.speed*dt;q.ttl-=dt;q.y=(q.y??1.05)+(q.vy||0)*dt;
+    if(q.ttl<=0||q.y<.14||q.y>8.5||!visible(g.w,old,q,g.bars))return false;
+    if(q.who==='enemy'&&q.y<1.94&&dist(q,s.p)<.73){harm(g,old,q.damage);return false;}
+    if(q.who==='player')for(const e of s.enemies)if(e.hp>0&&q.y<(e.type==='boss'?7.2:e.type==='guardian'?4:2.23)&&dist(q,e)<(e.type==='boss'?2.15:.72)){
       if(q.kind==='hex'&&e.type!=='guardian')e.hex=6;hit(g,e,q.damage,15);return false;
     }
     return true;

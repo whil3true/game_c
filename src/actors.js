@@ -219,6 +219,12 @@ export function animate(r,v,time){
       r.chest.rotation.y=release?.68:-.55*pose;r.arms[1][0].rotation.x=release?-1.35:-2.36*pose;
       r.arms[1][0].rotation.z=.62*pose;r.arms[0][0].rotation.x=(big||watch||r.type==='cult'?-1.8:-.56)*pose;
       if(skit){r.chest.rotation.x+=.6*pose;r.hip.position.y-=.20*pose;}
+      if(r.type==='soldier'&&v.mode===1){r.arms[1][0].rotation.x=release?-1.57:-.45*pose;r.chest.rotation.y=-.63*pose;r.legs[0][0].rotation.x=-.30*pose;}
+      if(r.type==='knight'){r.arms[0][0].rotation.x=-2.2*pose;r.chest.rotation.x=(-.21+Number(release)*.65)*pose;r.legs[1][0].rotation.x=-.21*pose;}
+      if(r.type==='cult'){r.arms[0][0].rotation.z=-.66*pose;r.arms[1][0].rotation.z=.73*pose;r.head.rotation.x=-.22*pose;}
+      if(r.type==='statue'){r.chest.rotation.z=-.25*pose;r.hip.position.y-=.11*pose;}
+      if(big&&v.mode===1){r.hip.position.y-=.20*pose;r.chest.rotation.x=-.30*pose;r.arms[0][0].rotation.z=-1.05*pose;r.arms[1][0].rotation.z=1.05*pose;}
+      if(big&&v.mode===2&&v.phase===2){r.chest.rotation.y=0;r.head.rotation.x=-.24*pose;r.arms[1][0].rotation.x=-1.47*pose;r.arms[0][0].rotation.x=-1.47*pose;}
     }
     if(v.state==='sleep'&&r.type==='statue'){r.arms[1][0].rotation.x=-.63;r.arms[0][0].rotation.x=-.64;}
     if(v.stagger)r.chest.rotation.x=-.39;

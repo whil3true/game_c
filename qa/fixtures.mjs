@@ -12,9 +12,9 @@ export function fixture(name,seed=81917){
    place(gate,inDoor.mid.x*.84+gate.x*.16,inDoor.mid.z*.84+gate.z*.16,bearing(inDoor.mid,{x:gate.x*.58+out.mid.x*.42,z:gate.z*.58+out.mid.z*.42}));
  }else if(name==='combat'||name==='block'||name==='roll'){
    const n=w.nodes.find(n=>n.type==='battle'&&n.depth===1&&n.links.length>=2),door=n.doors[0];
-   place(n,(door.mid.x+n.x)*.5,(door.mid.z+n.z)*.5,bearing(door.mid,n));tick(g,1/60);
+   place(n,n.x+(door.mid.x-n.x)*.79,n.z+(door.mid.z-n.z)*.79,bearing(door.mid,n));tick(g,1/60);
    const foes=s.enemies.filter(e=>e.home===n.id&&!e.roam);
-   const target=foes[0];p.yaw=p.face=bearing(p,target);Object.assign(target,{face:bearing(target,p),aim:bearing(target,p),state:'wind',timer:.3,wind:.81});p.pitch=.085;
+   const target=foes[0];p.yaw=p.face=bearing(p,n);Object.assign(target,{face:bearing(target,p),aim:bearing(target,p),state:'wind',timer:.3,wind:.81});p.pitch=.085;
    if(name==='block')p.blocking=true;
  }else if(name==='altar'){
    const n=w.nodes[gate.links.find(id=>w.nodes[id].type==='altar')],door=n.doors[0],fac=bearing(door.mid,n);

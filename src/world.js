@@ -40,25 +40,28 @@ export function route(world, a, b, allowed) {
 }
 export const sealedType = t => t === 'battle' || t === 'elite' || t === 'boss';
 export const protectedType = t => ['haven','treasure','boss','outside'].includes(t);
-const counts = [10, 14, 18, 22, 26, 30];
-function plan(seed) {
+const firstLayout=[10,14,18,22,26,30];
+const extendedLayout=[...firstLayout,34,38];
+export const siteCount=layout=>(layout===1?firstLayout:extendedLayout).reduce((a,b)=>a+b,2);
+function plan(seed,layout) {
+  const counts=layout===1?firstLayout:extendedLayout,lastRing=counts.length-1;
   const rng = random(seed), nodes = [], rings = [], edges = [];
   const add = (x,z,ring,type) => {
-    const n = {id:nodes.length,x,z,ring,depth:ring < 0 ? 3 : ring >= 4 ? 0 : ring >= 2 ? 1 : 2,type,links:[]};
+    const n = {id:nodes.length,x,z,ring,depth:ring < 0 ? 3 : ring >= Math.floor(counts.length*.68) ? 0 : ring >= 2 ? 1 : 2,type,links:[]};
     nodes.push(n); return n;
   };
   const boss = add(0,0,-1,'boss');
   function join(a,b) {if (a.links.includes(b.id)) return; a.links.push(b.id); b.links.push(a.id); edges.push([a.id,b.id]);}
   for (let r=0; r<counts.length; r++) {
-    const ring=[], radius=39+r*33, phase=r===5 ? 0 : (rng()-.5)*.4;
+    const ring=[], radius=39+r*33, phase=r===lastRing ? 0 : (rng()-.5)*.4;
     for(let i=0;i<counts[r];i++) {
-      const angle=(i+(i===0&&r===5 ? 0 : (rng()-.5)*.25))*TAU/counts[r]+phase;
+      const angle=(i+(i===0&&r===lastRing ? 0 : (rng()-.5)*.25))*TAU/counts[r]+phase;
       ring.push(add(Math.sin(angle)*radius,Math.cos(angle)*radius,r,'junction'));
     }
     rings.push(ring);
   }
-  const gate=rings.at(-1)[0], outside=add(0,gate.z+24,5,'outside'); gate.type='gate';
-  const world={seed,nodes,edges,boss:boss.id,gate:gate.id,start:outside.id};
+  const gate=rings.at(-1)[0], outside=add(0,gate.z+24,lastRing,'outside'); gate.type='gate';
+  const world={seed,layout,lastRing,nodes,edges,boss:boss.id,gate:gate.id,start:outside.id};
   const candidates=[];
   for(const [r,ring] of rings.entries()) {
     for(const [i,n] of ring.entries()) {
@@ -72,21 +75,21 @@ function plan(seed) {
   const group=nodes.map(n=>n.id);
   const root=i=>group[i]===i ? i : group[i]=root(group[i]);
   function connect(a,b) {if(root(a.id)===root(b.id)) return false;group[root(a.id)]=root(b.id);join(a,b);return true;}
-  connect(gate,rings[5][1]);connect(gate,rings[5].at(-1));join(gate,outside);
+  connect(gate,rings[lastRing][1]);connect(gate,rings[lastRing].at(-1));join(gate,outside);
   const unused=[];
   for(const c of candidates.sort((a,b)=>a.weight-b.weight)) if(!connect(c.a,c.b)&&!c.a.links.includes(c.b.id)) unused.push(c);
-  for(const {a,b} of shuffle(unused,rng).slice(0,7)) join(a,b);
+  for(const {a,b} of shuffle(unused,rng).slice(0,layout===1?7:11)) join(a,b);
   const steps=paths(world,gate.id).steps;
   const heartEntry=rings[0].reduce((a,b)=>steps.get(a.id)>steps.get(b.id)?a:b);
   join(heartEntry,boss);
   const path=route(world,gate.id,boss.id);
-  const first=rings[5][1]; first.type='battle'; rings[5].at(-1).type='altar';
+  const first=rings[lastRing][1]; first.type='battle'; rings[lastRing].at(-1).type='altar';
   const bag=shuffle(nodes.filter(n=>n.type==='junction'),rng);
   for(const [t,count] of [['secret',5],['haven',5],['treasure',9],['altar',8],['elite',7],['battle',19]]) {
     let used=0;
     for(const n of bag) {
-      if(n.type!=='junction'||(t==='secret'&&n.links.length!==1)||(t==='elite'&&n.ring===5)) continue;
-      n.type=t;if(++used>=count) break;
+      if(n.type!=='junction'||(t==='secret'&&n.links.length!==1)||(t==='elite'&&n.ring===lastRing)) continue;
+      n.type=t;if(++used>=Math.round(count*(layout===1?1:1.60))) break;
     }
   }
   // Alternate required fights and quieter discoveries along the long route.
@@ -157,6 +160,17 @@ function construct(world) {
     const count=Math.max(1,Math.floor(dist(s.a,s.b)/6.2));
     for(let i=0;i<count;i++)pillar(s,(i+.5)/count,ext?0:-.32,.64);
   }
+  // The exterior curtain is a continuous circular structure with one monumental breach.
+  const outer=world.nodes.filter(n=>n.ring===world.lastRing&&n.type!=='outside').sort((a,b)=>(Math.atan2(a.x,a.z)+TAU)%TAU-(Math.atan2(b.x,b.z)+TAU)%TAU);
+  for(let i=0;i<outer.length;i++){
+    const n=outer[i],a=Math.atan2(n.x,n.z),left=turn(Math.atan2(outer[(i+outer.length-1)%outer.length].x,outer[(i+outer.length-1)%outer.length].z)-a)/2;
+    const next=outer[(i+1)%outer.length],right=turn(Math.atan2(next.x,next.z)-a)/2;n.ramparts=[];
+    const ranges=n.id===world.gate?[[a+left,-.061],[.061,a+right]]:[[a+left,a+right]];
+    for(const [lo,hi] of ranges)for(let j=0;j<3;j++){
+      const radius=world.nodes[world.gate].z+14;const pt=t=>({x:Math.sin(t)*radius,z:Math.cos(t)*radius});
+      n.ramparts.push(wall(pt(lo+(hi-lo)*j/3),pt(lo+(hi-lo)*(j+1)/3),n.id,'curtain'));
+    }
+  }
   const secrets=world.nodes.filter(n=>n.type==='secret');
   for(const n of secrets)n.hiddenWall={...n.doors[0].bar,kind:'secret'};
   const sightCells=new Map(world.nodes.map(n=>['n'+n.id,[]]));
@@ -170,12 +184,12 @@ function construct(world) {
   }
   return Object.assign(world,{walls,passages,bucket,secrets,sightCells});
 }
-export function generate(seed) {
+export function generate(seed,layout=2) {
   // Retain loops while rejecting seeds that give the heart a short approach.
   let w;
   for(let salt=0;salt<48;salt++) {
-    w=plan((seed+Math.imul(salt,104729))>>>0);
-    if(route(w,w.start,w.boss).length>=19)break;
+    w=plan((seed+Math.imul(salt,104729))>>>0,layout);
+    if(route(w,w.start,w.boss).length>=(layout===1?19:29))break;
   }
   w.seed=seed;return construct(w);
 }
