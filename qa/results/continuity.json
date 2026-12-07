@@ -1,0 +1,26 @@
+{
+  "sealed-room": {
+    "seed": 81917,
+    "seal": 28,
+    "hunt": "idle",
+    "secondsRemaining": 0,
+    "hp": 100,
+    "matchingSavedState": true
+  },
+  "active-hunt": {
+    "seed": 7,
+    "seal": null,
+    "hunt": "search",
+    "secondsRemaining": 50.98333333333339,
+    "hp": 100,
+    "matchingSavedState": true
+  },
+  "archive": {
+    "shardsBefore": 105,
+    "shardsAfter": 95,
+    "paid": 10,
+    "unlocked": "fang",
+    "inNextPool": true,
+    "inStartingGear": false
+  }
+}

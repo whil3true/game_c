@@ -10,7 +10,7 @@ try{
  const newPage=()=>browser.newPage({viewport:{width:Number(process.env.QA_WIDTH||1280),height:Number(process.env.QA_HEIGHT||720)},locale:'ru-RU'});
  const errors=[];
  for(const name of (process.argv.slice(2).length?process.argv.slice(2):['menu','entry','fork','combat','altar','altar-choice','watch','boss-approach','boss-1','boss-2'])){
-   const data=blank('ru');data.settings.quality=process.env.PRESET||'medium';data.settings.shadows=data.settings.quality!=='low';if(name!=='menu')data.run=fixture(name==='altar-choice'?'altar':name);
+   const data=blank('ru');data.settings.quality=process.env.PRESET||'medium';data.settings.shadows=data.settings.quality!=='low';data.settings.effects=data.settings.quality!=='low';data.settings.scale=data.settings.quality==='low'?.85:1;if(name!=='menu')data.run=fixture(name==='altar-choice'?'altar':name);
    const page=await newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});await installClock(page);await page.addInitScript(([slot,data])=>localStorage.setItem(slot,JSON.stringify(data)),[slot,data]);await page.goto(address);await page.waitForFunction(()=>window.__game?.view.texVersion>0);
    if(name!=='menu'){
     await manual(page);await page.locator('[data-act=continue]').focus();await page.keyboard.press('Enter');

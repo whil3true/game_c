@@ -32,6 +32,23 @@ jobs:
       - run: npx playwright-core install --with-deps chromium
       - run: node qa/smoke.mjs
       - run: node qa/distribution.mjs
+      - name: Play a complete descent and restore live saves
+        run: |
+          node tools/build.mjs --qa
+          node tools/serve.mjs work/qa-build 3010 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --silent --show-error --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3010/game_c/ --output /dev/null
+          node qa/cycle.mjs
+          node qa/continuity.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-c-browser-qa
+          path: |
+            qa/results/browser-cycle.json
+            qa/results/continuity.json
+            qa/frames/win.jpg
+            qa/frames/loss.jpg
       - uses: actions/upload-artifact@v4
         with:
           name: game-c-web

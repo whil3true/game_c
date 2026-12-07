@@ -14,20 +14,21 @@ export function look(angle){
  const a=app(),diff=turn(angle-a.g.s.p.yaw),unit=a.data.settings.sensitivity*.0026,move=Math.round(-diff/unit);
  if(move)document.dispatchEvent(new MouseEvent('mousemove',{movementX:move,buttons:1,bubbles:true}));
 }
-export function drive(dec){
- const a=app(),s=a.g.s,p=s.p,i=dec.input;look(dec.aim);
+export function drive(dec,pauseAtReward=false){
+ const a=app(),i=dec.input;look(dec.aim);
  for(const [k,on] of [['forward',i.z>0],['back',i.z<0],['right',i.x>0],['left',i.x<0],['run',!!i.run],['block',!!i.block]])hold(k,on);
  if(!dec.act)return;
  tap(dec.act==='interact'?'interact':dec.act);
- if(dec.act==='interact'&&a.mode==='loot'&&dec.reward==='auto'){
-   const opts=s.rooms[s.now].options;
+ if(dec.act==='interact'&&a.mode==='loot'&&dec.reward==='auto'&&!pauseAtReward)claimReward();
+}
+export function claimReward(){
+   const a=app(),s=a.g.s,p=s.p,opts=s.rooms[s.now].options;
    const id=(p.hp<75&&opts.includes('heal')?'heal':null)||(['slab','lance','hammer','flask','scale','briar','anvil','root'].find(v=>opts.includes(v)))||opts[0];
    document.querySelector('[data-act=choose][data-id='+id+']').click();reset();
    if(['slab','hammer','lance'].includes(id)){
       tap('inventory');document.querySelector('[data-act=tab][data-id=weapon]').click();document.querySelector('[data-act=equip][data-id='+id+']').click();document.querySelector('[data-act=back]').click();
    }
    window.runClock.time=a.last;
- }
 }
 export function startPilot(){return pilot(app().g);}
 export {dist,bearing};

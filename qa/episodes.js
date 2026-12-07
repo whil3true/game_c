@@ -4,7 +4,7 @@ import {fixture} from './fixtures.mjs';
 import {pilot} from './pilot.js';
 const idle=p=>({aim:p.yaw,input:{},act:''});
 export function episode(kind,variant=kind==='hunt-hide'?1:0){
- const seed=kind==='gate'?74:kind.startsWith('hunt')?7:81917,w=generate(seed),meta=metaNew();
+ const seed=kind==='gate'||kind.startsWith('hunt')?7:81917,w=generate(seed),meta=metaNew();
  let s;
  if(kind==='gate')s=newRun(w,meta);
  else if(kind.startsWith('hunt')){

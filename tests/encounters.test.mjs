@@ -94,3 +94,19 @@ test('the six archetypes telegraph before distinct lunges, guard breaks, casts, 
 test('a spell cast down at the floor expires below a standing target',()=>{
  const {g,p,e}=practice();p.pitch=.87;e.z=p.z+4.0;assert.ok(cast(g));step(g,36);assert.equal(g.s.shots.length,0);assert.equal(e.hp,500);
 });
+
+test('each of the four altar offers applies its price or benefit once',()=>{
+ const g=setup(81917),{s,w}=g;
+ for(const [kind,id] of ['heal','tithe','offering','respite'].entries()){
+   const n=w.nodes.find(n=>n.type==='altar'&&s.rooms[n.id].altar===kind);
+   assert.ok(n);position(g,n);s.p.hp=50;s.p.spellCD=3;s.p.light=0;
+   assert.equal(interact(g),'loot');assert.ok(s.rooms[n.id].options.includes(id));
+   const shards=g.meta.shards;
+   if(id==='tithe'){s.p.hp=12;assert.equal(choose(g,id),false);s.p.hp=50;}
+   assert.ok(choose(g,id));assert.equal(choose(g,id),false);assert.equal(interact(g),null);
+   if(id==='heal')assert.equal(s.p.hp,88);
+   if(id==='tithe'){assert.equal(s.p.hp,38);assert.equal(g.meta.shards,shards+8);}
+   if(id==='offering')assert.equal(g.meta.shards,shards+6);
+   if(id==='respite'){assert.equal(s.p.light,35);assert.equal(s.p.spellCD,0);}
+ }
+});
