@@ -98,9 +98,109 @@ function plan(seed,layout) {
     n.variant=Math.floor(rng()*10000);
     n.radius=({boss:23,outside:10,gate:8,battle:10.4,elite:10.1,altar:7.7,haven:8.2,treasure:8.3,secret:6.4})[n.type]??6.3;
   }
+  // Keep the seeded graph and content rolls independent of the metric floor plan.
+  if (layout===3) {
+    for (const n of nodes) {
+      if (n.type==='outside') { n.z=gate.z+33; continue; }
+      if (n.ring<0) continue;
+      const scale=(76+38*n.ring)/(39+33*n.ring);
+      n.x*=scale; n.z*=scale;
+    }
+    for (const n of nodes) {
+      const roomSize={boss:35, outside:11.5, gate:12, battle:17+n.variant%4,
+        elite:19+n.variant%3, altar:13.6, haven:14.5, treasure:13.4, secret:11.2};
+      const closest=Math.min(...nodes.filter(v=>v!==n).map(v=>dist(n,v)));
+      n.radius=Math.min(roomSize[n.type]??(15+n.variant%3*.55), closest*.5-2);
+    }
+  }
   return world;
 }
 const point=(n,r,a)=>({x:n.x+r*Math.cos(a),z:n.z+r*Math.sin(a)});
+function halfPassage(world,a,b) {
+  const types=[a.type,b.type];
+  if (world.layout!==3) return types.includes('outside')?3.25:2.75;
+  if (types.includes('outside')) return 6;
+  if (types.includes('boss')||types.includes('elite')) return 5.6;
+  return 5;
+}
+
+// Offset the back of each wall into stone. Shared outer corners also close the
+// return from a polygonal chamber into its straight corridor.
+function backsOfWalls(segments) {
+  const corners=new Map();
+  for (const s of segments) {
+    const sign=s.kind==='passage'?1:-1, len=dist(s.a,s.b);
+    s.normal={x:sign*(s.a.z-s.b.z)/len,z:sign*(s.b.x-s.a.x)/len};
+    for (const p of [s.a,s.b]) {
+      if (!corners.has(p)) corners.set(p,[]);
+      corners.get(p).push(s);
+    }
+  }
+  for (const [p,[a,b]] of corners) {
+    const u=a.normal,v=b.normal,det=u.x*v.z-u.z*v.x;
+    const dx=Math.abs(det)>.001?(a.thickness*v.z-b.thickness*u.z)/det:u.x*a.thickness;
+    const dz=Math.abs(det)>.001?(u.x*b.thickness-v.x*a.thickness)/det:u.z*a.thickness;
+    const limit=Math.min(1,1.8*Math.max(a.thickness,b.thickness)/Math.hypot(dx,dz));
+    const corner={x:p.x+dx*limit,z:p.z+dz*limit};
+    for (const s of [a,b]) s[s.a===p?'outerA':'outerB']=corner;
+  }
+}
+function titanStructure(world,passages,wall) {
+  const solid=[];
+  function masonry(segments,height,thickness) {
+    for (const s of segments) { Object.assign(s,{height,thickness}); solid.push(s); }
+  }
+  function support(list,p,owner,radius,height,role) {
+    const s=wall(p,p,owner,'pier',radius);
+    Object.assign(s,{height,role}); list.push(s);
+  }
+  function arch(list,center,dx,dz,half,height,owner,role) {
+    const r=role==='gate'?2.35:role==='heart'?1.85:1.45;
+    const spring=height*(role==='gate'?.57:.62);
+    for (const sign of [-1,1]) {
+      const at=sign*(half+r-(role==='gate'?1.25:.90));
+      support(list,{x:center.x+dx*at,z:center.z+dz*at},owner,r,spring,'jamb');
+    }
+    return {center,dx,dz,half,spring,height,role};
+  }
+  for (const n of world.nodes) {
+    n.supports=[]; n.arches=[];
+    const h=n.type==='outside'?1.35:n.type==='boss'?39:26+n.depth*3+n.variant%4;
+    masonry(n.walls,h, n.type==='outside'?4:4.5+n.depth*.75);
+    if (n.type==='outside') continue;
+    for (const [i,s] of n.walls.entries()) {
+      if ((i+n.variant)%3!==0||dist(s.a,s.b)<3.8) continue;
+      support(n.supports,{x:(s.a.x+s.b.x)/2,z:(s.a.z+s.b.z)/2},n.id,1.45,h-.7,'buttress');
+    }
+    for (const d of n.doors) {
+      const entry=n.type==='gate'&&d.id===world.start;
+      if (!entry&&['gate','junction','secret'].includes(n.type)) continue;
+      const len=dist(d.left,d.right),role=entry?'gate':n.type==='boss'?'heart':n.type;
+      n.arches.push(arch(n.supports,d.mid,(d.right.x-d.left.x)/len,(d.right.z-d.left.z)/len,
+        len/2,entry?24:role==='heart'?22:16+n.depth*1.5,n.id,role));
+      d.bar.height=n.arches.at(-1).height;
+    }
+    if (['altar','haven','treasure','secret'].includes(n.type)) wall(n,n,n.id,'furniture',.82);
+  }
+  for (const pass of passages) {
+    const a=world.nodes[pass.a],b=world.nodes[pass.b],ext=a.type==='outside'||b.type==='outside';
+    const depth=Math.min(a.depth,b.depth),h=ext?1.35:26+depth*3;
+    masonry(pass.walls,h,ext?4:4.5+depth*.75);
+    pass.supports=[];pass.arches=[];
+    const [left,right]=pass.walls, len=dist(left.a,left.b), width=dist(left.a,right.b);
+    if (!ext&&len>=8) {
+      const count=Math.max(1,Math.floor(len/12));
+      for (let i=0;i<count;i++) {
+        const t=(i+.5)/count;
+        const center={x:(left.a.x+right.b.x)/2+(left.b.x-left.a.x)*t,
+          z:(left.a.z+right.b.z)/2+(left.b.z-left.a.z)*t};
+        pass.arches.push(arch(pass.supports,center,(left.a.x-right.b.x)/width,
+          (left.a.z-right.b.z)/width,width/2,15+depth*1.5,a.id,'gallery'));
+      }
+    }
+  }
+  backsOfWalls(solid);
+}
 function construct(world) {
   const walls=[], passages=[], bucket=new Map();
   function wall(a,b,owner,kind='wall',radius=0) {
@@ -115,12 +215,12 @@ function construct(world) {
     const doors=n.links.map(id=>({id,angle:(Math.atan2(world.nodes[id].z-n.z,world.nodes[id].x-n.x)+TAU)%TAU})).sort((a,b)=>a.angle-b.angle);
     if(doors.length>1){
       const gap=Math.min(...doors.map((d,i)=>(doors[(i+1)%doors.length].angle-d.angle+TAU)%TAU));
-      const halfWidth=doors.some(d=>world.nodes[d.id].type==='outside')?3.25:2.75;
+      const halfWidth=Math.max(...doors.map(d=>halfPassage(world,n,world.nodes[d.id])));
       n.radius=Math.max(n.radius,halfWidth/Math.sin(Math.min(1.45,gap*.47)));
     }
     n.doors=doors;n.rim=[];n.walls=[];
     for(const d of doors) {
-      const w=world.nodes[d.id].type==='outside'||n.type==='outside'?3.25:2.75;
+      const w=halfPassage(world,n,world.nodes[d.id]);
       d.arc=Math.asin(w/n.radius);
       d.left=point(n,n.radius,d.angle-d.arc);d.right=point(n,n.radius,d.angle+d.arc);
       d.mid={x:(d.left.x+d.right.x)/2,z:(d.left.z+d.right.z)/2};
@@ -142,6 +242,44 @@ function construct(world) {
     const rim=[da.left,da.right,db.left,db.right];
     passages.push({a,b,rim,walls:[wall(da.right,db.left,a,'passage'),wall(db.right,da.left,b,'passage')]});
   }
+  if (world.layout===3) titanStructure(world,passages,wall);
+  else legacySupports(world,passages,wall);
+  // The exterior curtain is a continuous circular structure with one monumental breach.
+  const outer=world.nodes.filter(n=>n.ring===world.lastRing&&n.type!=='outside').sort((a,b)=>(Math.atan2(a.x,a.z)+TAU)%TAU-(Math.atan2(b.x,b.z)+TAU)%TAU);
+  for(let i=0;i<outer.length;i++){
+    const n=outer[i],a=Math.atan2(n.x,n.z),left=turn(Math.atan2(outer[(i+outer.length-1)%outer.length].x,outer[(i+outer.length-1)%outer.length].z)-a)/2;
+    const next=outer[(i+1)%outer.length],right=turn(Math.atan2(next.x,next.z)-a)/2;n.ramparts=[];
+    const breach=world.layout===3?12.8/(world.nodes[world.gate].z+25):.061;
+    const ranges=n.id===world.gate?[[a+left,-breach],[breach,a+right]]:[[a+left,a+right]];
+    for(const [lo,hi] of ranges)for(let j=0;j<3;j++){
+      const radius=world.nodes[world.gate].z+(world.layout===3?25:14);const pt=t=>({x:Math.sin(t)*radius,z:Math.cos(t)*radius});
+      const s=wall(pt(lo+(hi-lo)*j/3),pt(lo+(hi-lo)*(j+1)/3),n.id,'curtain');
+      n.ramparts.push(s);
+      if(world.layout===3){
+        const back=p=>({x:p.x*(radius-5)/radius,z:p.z*(radius-5)/radius});
+        Object.assign(s,{height:32,thickness:5,outerA:back(s.a),outerB:back(s.b)});
+        wall(s.outerA,s.outerB,n.id,'curtain');
+        if(n.id===world.gate){
+          if(j===0&&lo>0)wall(s.a,s.outerA,n.id,'curtain');
+          if(j===2&&hi<0)wall(s.b,s.outerB,n.id,'curtain');
+        }
+      }
+    }
+  }
+  const secrets=world.nodes.filter(n=>n.type==='secret');
+  for(const n of secrets)n.hiddenWall={...n.doors[0].bar,kind:'secret'};
+  const sightCells=new Map(world.nodes.map(n=>['n'+n.id,[]]));
+  for(const [i,p] of passages.entries()){
+    const corridor='c'+i;sightCells.set(corridor,[]);
+    for(const [a,b] of [[p.a,p.b],[p.b,p.a]]){
+      const door=world.nodes[a].doors.find(d=>d.id===b);
+      sightCells.get('n'+a).push({key:corridor,door});
+      sightCells.get(corridor).push({key:'n'+a,door});
+    }
+  }
+  return Object.assign(world,{walls,passages,bucket,secrets,sightCells});
+}
+function legacySupports(world,passages,wall) {
   function pillar(s,t,offset,radius){
     const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,len=Math.hypot(dx,dz);
     const pt={x:s.a.x+dx*t-dz*offset/len,z:s.a.z+dz*t+dx*offset/len};
@@ -160,31 +298,8 @@ function construct(world) {
     const count=Math.max(1,Math.floor(dist(s.a,s.b)/6.2));
     for(let i=0;i<count;i++)pillar(s,(i+.5)/count,ext?0:-.32,.64);
   }
-  // The exterior curtain is a continuous circular structure with one monumental breach.
-  const outer=world.nodes.filter(n=>n.ring===world.lastRing&&n.type!=='outside').sort((a,b)=>(Math.atan2(a.x,a.z)+TAU)%TAU-(Math.atan2(b.x,b.z)+TAU)%TAU);
-  for(let i=0;i<outer.length;i++){
-    const n=outer[i],a=Math.atan2(n.x,n.z),left=turn(Math.atan2(outer[(i+outer.length-1)%outer.length].x,outer[(i+outer.length-1)%outer.length].z)-a)/2;
-    const next=outer[(i+1)%outer.length],right=turn(Math.atan2(next.x,next.z)-a)/2;n.ramparts=[];
-    const ranges=n.id===world.gate?[[a+left,-.061],[.061,a+right]]:[[a+left,a+right]];
-    for(const [lo,hi] of ranges)for(let j=0;j<3;j++){
-      const radius=world.nodes[world.gate].z+14;const pt=t=>({x:Math.sin(t)*radius,z:Math.cos(t)*radius});
-      n.ramparts.push(wall(pt(lo+(hi-lo)*j/3),pt(lo+(hi-lo)*(j+1)/3),n.id,'curtain'));
-    }
-  }
-  const secrets=world.nodes.filter(n=>n.type==='secret');
-  for(const n of secrets)n.hiddenWall={...n.doors[0].bar,kind:'secret'};
-  const sightCells=new Map(world.nodes.map(n=>['n'+n.id,[]]));
-  for(const [i,p] of passages.entries()){
-    const corridor='c'+i;sightCells.set(corridor,[]);
-    for(const [a,b] of [[p.a,p.b],[p.b,p.a]]){
-      const door=world.nodes[a].doors.find(d=>d.id===b);
-      sightCells.get('n'+a).push({key:corridor,door});
-      sightCells.get(corridor).push({key:'n'+a,door});
-    }
-  }
-  return Object.assign(world,{walls,passages,bucket,secrets,sightCells});
 }
-export function generate(seed,layout=2) {
+export function generate(seed,layout=3) {
   // Retain loops while rejecting seeds that give the heart a short approach.
   let w;
   for(let salt=0;salt<48;salt++) {

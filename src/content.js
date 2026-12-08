@@ -40,7 +40,7 @@ const relicRows=[
  ['anvil','Зуб наковальни','Anvil tooth','Тяжёлые атаки наносят на 28% больше урона.','Heavy attacks deal 28% more damage.'],
  ['weight','Гиря исповедника','Confessor’s weight','Каждый удар сильнее сбивает равновесие.','Every blow deals greater stance damage.'],
  ['sip','Кровавая чаша','Sanguine cup','Убийство возвращает 3 здоровья.','A kill restores 3 health.'],
- ['wick','Двойной фитиль','Double wick','Поясной фонарь светит на 55% дальше.','The belt lantern reaches 55% farther.'],
+ ['wick','Двойной фитиль','Double wick','Свет поясного фонаря на 55% ярче.','The belt lantern burns 55% brighter.'],
  ['chalk','Мел слепца','Blind chalk','Тайники отмечаются при приближении.','Nearby hidden niches are marked on the map.'],
  ['ear','Бронзовое ухо','Bronze ear','Предупреждение стража длится на 5 с дольше.','The warning before a hunt lasts 5 s longer.'],
  ['ash','Пепельная вуаль','Ash veil','Обычные враги замечают с меньшей дистанции.','Ordinary foes notice you at shorter range.'],
@@ -66,7 +66,7 @@ const consumables=[
  ['oil','Горючая смола','Pitch oil','Поджигает врагов в радиусе 5 м.','Sets foes within 5 metres alight.'],
  ['snare','Погребальный воск','Burial wax','Сковывает обычных врагов поблизости на 4 с.','Binds nearby ordinary foes for 4 s.'],
  ['dust','Громовая пыль','Thunder dust','Отбрасывает обычных врагов вокруг.','Repels surrounding ordinary foes.'],
- ['flare','Светляк в янтаре','Amber firefly','Удваивает дальность света на 35 с.','Doubles lantern reach for 35 s.'],
+ ['flare','Светляк в янтаре','Amber firefly','Удваивает яркость фонаря на 35 с.','Doubles lantern intensity for 35 s.'],
  ['veil','Тихий ладан','Quiet incense','Скрывает след от обычных врагов на 12 с. Удар снимает эффект.','Hides you from ordinary foes for 12 s. Attacking dispels it.']
 ];
 for(const [id,ru,en,dr,de] of consumables)add(id,'use',ru,en,dr,de);

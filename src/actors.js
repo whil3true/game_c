@@ -40,10 +40,10 @@ function shield(parent,m,id){
 function hooked(parent,m,points,radii,sides=7) {
   for(let i=1;i<points.length;i++)rod(parent,m,points[i-1],points[i],radii[i-1],radii[i],sides);
 }
-function faceMask(g,m,stone=false){
+function faceMask(g,m,stone=false,eye=m.void){
   loft(g,stone?m.stone:m.bone,[[-.108,.06,.075,.046],[-.055,.119,.096,.033],[.04,.132,.112,.02],[.13,.124,.092],[.165,.077,.066]],7);
   for(const s of [-1,1]){const brow=box(g,stone?m.darkstone:m.void,s*.051,.048,.122,.058,.027,.014);brow.rotation.z=s*.15;
-    box(g,stone?m.aqua:m.eye,s*.052,.045,.134,.021,.011,.008);}
+    box(g,eye,s*.057,.046,.169,.034,.017,.012);}
   loft(g,stone?m.darkstone:m.bronze,[[-.09,.025,.02,.113],[.048,.018,.02,.132],[.07,.008,.01,.126]],5);
 }
 function cloak(g,m,mat,long,wide){
@@ -85,7 +85,7 @@ export function actor(type,m,equip={}) {
   if(hero||cult||watch){
     loft(head,hero?m.cape:main,[[-.16,.165,.135,-.005],[-.10,.182,.15,-.014],[.045,.158,.143,-.04],[.18,.136,.14,-.035],[.225,.083,.09,-.05],[.239,.035,.038,-.078]],8);
     loft(head,m.void,[[-.095,.073,.052,.099],[.015,.106,.057,.105],[.112,.067,.041,.09]],7);
-    if(cult||watch)faceMask(head,m);
+    if(cult||watch)faceMask(head,m,false,m.eye);
     if(hero){
       loft(head,m.coat,[[-.185,.149,.153,-.016],[-.138,.19,.156,-.02],[-.113,.173,.155,-.028]],9);
       for(const side of [-1,1])hooked(head,m.leather,[[side*.092,.19,-.09],[side*.114,.07,-.147],[side*.105,-.075,-.145],[side*.058,-.155,-.144]],[.009,.008,.009,.006],4);
@@ -96,7 +96,7 @@ export function actor(type,m,equip={}) {
       if(knight||statue)for(const d of [-1,1])hooked(head,armor,[[d*.11,.15,0],[d*.20,.28,-.04],[d*.19,.39,-.06]],[.05,.035,.001]);}
   }else{
     loft(head,m.abyss,[[-.21,.17,.13],[-.04,.24,.21,.03],[.15,.29,.21,-.055],[.28,.22,.19,-.09],[.38,.081,.12,-.12]],9);
-    const mask=group(head,0,.12,.19);mask.scale.set(1.34,1.3,1);faceMask(mask,m);
+    const mask=group(head,0,.12,.19);mask.scale.set(1.34,1.3,1);faceMask(mask,m,false,m.aqua);
     if(big)for(let i=0;i<9;i++){
       const a=i/8*Math.PI;const x=Math.cos(a),y=Math.sin(a);
       hooked(head,m.bone,[[x*.18,.11+y*.15,-.07],[x*.33,.16+y*.38,-.095],[x*.51,.20+y*.63,-.18],[x*.44,.2+y*.72,-.25]],[.068,.060,.038,.002]);
@@ -180,7 +180,14 @@ export function actor(type,m,equip={}) {
   }
   // Merge each rigid body part while preserving its pivots.
   const groups=[];root.traverse(o=>{if(o.isGroup)groups.push(o);});for(const g of groups.reverse())if(g.children.some(o=>o.isMesh))bake(g,false);
-  return {root,hip,chest,head,mantle,arms,legs,tentacles,type,home:root.scale.clone()};
+  let omen=null;
+  if(big||cult){
+    omen=group(arms[1][2],0,-.18,.06);
+    ring(omen,big?m.violet:m.ember,0,0,0,big?.13:.105,.014,14);
+    for(const side of [-1,1])rod(omen,big?m.violet:m.ember,[0,-.12,0],[side*.12,.07,0],.014,.008,5);
+    bake(omen);omen.visible=false;
+  }
+  return {root,hip,chest,head,mantle,arms,legs,tentacles,omen,type,home:root.scale.clone()};
 }
 export function animate(r,v,time){
   const hero=r.type==='hero',big=r.type==='boss',skit=r.type==='skitter',watch=r.type==='guardian';
@@ -215,6 +222,11 @@ export function animate(r,v,time){
     if(a?.kind==='dead'){r.root.rotation.z=1.48;r.root.position.y=.18;}
   }else{
     const charging=v.state==='wind'?clamp(1-v.timer/(v.wind||1),0,1):0,release=v.state==='release';
+    if(r.omen){
+      r.omen.visible=v.state==='wind'&&(big||r.type==='cult');
+      r.omen.scale.setScalar(.28+.95*charging);
+      r.omen.rotation.y=time*2.7;
+    }
     if(charging||release){const pose=release?1:charging;
       r.chest.rotation.y=release?.68:-.55*pose;r.arms[1][0].rotation.x=release?-1.35:-2.36*pose;
       r.arms[1][0].rotation.z=.62*pose;r.arms[0][0].rotation.x=(big||watch||r.type==='cult'?-1.8:-.56)*pose;

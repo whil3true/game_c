@@ -3,9 +3,9 @@ import {assetURL} from './assets.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export {T};
 const geo=new Map();
-export function library(){
+export function library(lamp){
   const loader=new T.TextureLoader(), textures={};
-  for(const name of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze']){
+  for(const name of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze','megalith','inscription']){
     const t=loader.load(assetURL(name+'.jpg'));t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;textures[name]=t;
   }
   const dict={};
@@ -13,6 +13,8 @@ export function library(){
   material('wall0',0xc2b59b,'ashlar');material('wall1',0x91a7a5,'schist');material('wall2',0xa697ae,'basalt');material('wall3',0x698482,'basalt');
   material('floor0',0xab9e88,'flagstone');material('floor1',0x8e9d99,'flagstone');material('floor2',0x8f8294,'flagstone');material('floor3',0x7d8c8a,'flagstone');
   material('stone',0xb7b1a3,'rock');material('edge',0xd1c4ab,'rock');material('darkstone',0x666d6a,'rock');material('black',0x373d40,'basalt');material('jade',0x789688,'rock');material('amethyst',0x9a819b,'rock');
+  for(const [i,tint] of [0xbaac94,0x899f9b,0x978698,0x708781].entries())material('quarry'+i,tint,'megalith');
+  material('tablet',0xb3a38b,'inscription');
   material('bronze',0xc09758,'iron',{metalness:.25});material('gold',0xe8c786,'iron',{metalness:.24});material('trim',0xc5af85,'frieze',{metalness:.18});
   material('steel',0xc4ced0,'iron',{metalness:.25});material('armor',0x788589,'iron',{metalness:.25});material('blued',0x4c6069,'iron',{metalness:.18});material('edgeSteel',0xe4ddca,'iron',{metalness:.30});
   material('leather',0x80543c,'hide');material('boots',0x473b32,'hide');material('red',0x854641,'cloth');material('coat',0x566967,'cloth');material('cape',0x607a77,'cloth');material('hem',0xb89c68,'cloth');material('shroud',0x413b4c,'cloth');
@@ -23,6 +25,22 @@ export function library(){
   for(const [name,base] of Object.entries(dict)){
     low[name]=new T.MeshPhongMaterial({color:base.color,map:base.map,emissive:base.emissive,emissiveIntensity:base.emissiveIntensity,
       specular:base.metalness>0?0x33332d:0x11110f,shininess:base.metalness>0?19:5,flatShading:true});
+  }
+  // Local bounced light keeps the cloak and the unlit side of close stone legible.
+  // Standard and Phong share the same world-space falloff. Emission stays separate.
+  for(const mat of [...Object.values(dict),...Object.values(low)]){
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.uPilgrim=lamp.position;
+      shader.uniforms.uWick=lamp.strength;
+      shader.vertexShader='varying vec3 vStoneWorld;\n'+shader.vertexShader.replace(
+        '#include <project_vertex>', '#include <project_vertex>\nvStoneWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      shader.fragmentShader='varying vec3 vStoneWorld; uniform vec3 uPilgrim; uniform float uWick;\n'+shader.fragmentShader.replace(
+        '#include <lights_fragment_end>', `#include <lights_fragment_end>
+        float d=distance(vStoneWorld,uPilgrim);
+        float envelope=1.0-smoothstep(3.0,5.0,d);
+        float bounce=mix(0.3,0.66,smoothstep(0.8,2.4,d));
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.0,0.92,0.80)*bounce*envelope*uWick;`);
+    };
   }
   return {standard:dict,low};
 }
@@ -72,7 +90,12 @@ export function plate(parent,mat,outline,depth,z=0){
   for(const [a,b,c] of T.ShapeUtils.triangulateShape(verts,[])) {
     tri([...pts[a],z+depth/2],[...pts[b],z+depth/2],[...pts[c],z+depth/2]);tri([...pts[c],z-depth/2],[...pts[b],z-depth/2],[...pts[a],z-depth/2]);
   }
-  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];tri([...a,z-depth/2],[...b,z-depth/2],[...b,z+depth/2]);tri([...a,z-depth/2],[...b,z+depth/2],[...a,z+depth/2]);}
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length];
+    const A=[...a,z-depth/2],B=[...b,z-depth/2],C=[...b,z+depth/2],D=[...a,z+depth/2];
+    const u=Math.hypot(b[0]-a[0],b[1]-a[1])*.37,v=depth*.37;
+    p.push(...A,...B,...C,...A,...C,...D);uv.push(0,0,u,0,u,v,0,0,u,v,0,v);
+  }
   return shape(parent,geometry(p,uv),mat);
 }
 export function ring(parent,mat,x,y,z,rad,width,sides=24){

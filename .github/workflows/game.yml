@@ -41,12 +41,14 @@ jobs:
           curl --silent --show-error --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3010/game_c/ --output /dev/null
           node qa/cycle.mjs
           node qa/continuity.mjs
+          node qa/darkness.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: game-c-browser-qa
           path: |
             qa/results/browser-cycle.json
             qa/results/continuity.json
+            qa/phase-01/darkness.json
             qa/frames/win.jpg
             qa/frames/loss.jpg
       - uses: actions/upload-artifact@v4

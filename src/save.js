@@ -6,7 +6,7 @@ export const keys={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',run:'Shif
 export function blank(lang='en'){return {version:1,meta:metaNew(),settings:{lang,quality:'medium',scale:1,brightness:1,sensitivity:1,shadows:true,effects:true,post:true,master:.72,music:.48,sfx:.78,keys:{...keys}},run:null,last:null};}
 function validRun(r){
   if(!r||!Number.isInteger(r.seed)||r.seed<0||r.outcome||!Array.isArray(r.seen)||!Array.isArray(r.enemies)||!r.rooms||!r.hunt||!r.stats||!r.p||!Array.isArray(r.payouts)||!Array.isArray(r.edges)||!Array.isArray(r.shots)||!Array.isArray(r.lootPool))return false;
-  const p=r.p,ids=Object.keys(r.rooms),layout=r.layout??1,count=siteCount(layout);if(layout!==1&&layout!==2)return false;
+  const p=r.p,ids=Object.keys(r.rooms),layout=r.layout??1,count=siteCount(layout);if(![1,2,3].includes(layout))return false;
   if(!Number.isFinite(r.time)||!Number.isInteger(r.now)||ids.length!==count||!r.seen.every(id=>Number.isInteger(id)&&id>=0&&id<count)||!(r.seal===null||r.rooms[r.seal])||!['idle','warn','chase','search','done'].includes(r.hunt.stage))return false;
   if(![p.yaw,p.pitch,p.face,p.hp,p.st,p.spellCD,r.hunt.left].every(Number.isFinite)||!items[p.quick]||!items[p.shield]||!r.lootPool.every(id=>items[id]))return false;
   if(!Object.values(r.rooms).every(room=>room&&['quiet','sealed','clear'].includes(room.status)&&Array.isArray(room.options)))return false;

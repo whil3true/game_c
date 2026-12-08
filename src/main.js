@@ -13,7 +13,7 @@ class App{
   this.view=new View(canvas,this.data.settings);this.audio=new Sound(this.data.settings);this.attract();this.ui.draw();this.listen();this.last=performance.now();this.acc=0;this.nextSave=0;this.hudClock=0;this.startLoop();
   if(this.storageFault)this.storageWarning();
  }
- attract(){const w=generate(81917);this.g=context(w,newRun(w,{unlocked:[]}),this.data.meta);this.g.s.p.pitch=.08;}
+ attract(){const w=generate(81917);this.g=context(w,newRun(w,{unlocked:[]}),this.data.meta);this.g.s.p.pitch=-.14;}
  storageWarning(){notice.textContent=this.ui.t('Локальное сохранение недоступно или повреждено. Этот сеанс работает в памяти.','Local save is unavailable or damaged. This session uses memory.');}
  save(){
   if(this.storageFault){this.storageWarning();return false;}

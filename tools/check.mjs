@@ -23,7 +23,7 @@ assert.equal(await readFile(root+'/licenses/three.txt','utf8'),await readFile('n
 assert.match(await readFile(root+'/licenses/earcut.txt','utf8'),/ISC License[\s\S]*Mapbox/);
 assert.match(await readFile(root+'/THIRD_PARTY_NOTICES.md','utf8'),/Earcut 3\.0\.1/);
 for(const id of Object.keys(items))assert.ok((await stat(root+'/assets/icons/'+id+'.png')).size>100);
-for(const src of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze'])assert.ok((await stat(root+'/assets/'+src+'.jpg')).size>1000);
+for(const src of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze','megalith','inscription'])assert.ok((await stat(root+'/assets/'+src+'.jpg')).size>1000);
 assert.ok(!/window\.__game\s*=/.test(await readFile(root+'/game.js','utf8')),'QA entry in production bundle');
 console.log(built.length+' distributed files. Raster resources and concrete dependency notices verified.');
 

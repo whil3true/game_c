@@ -11,7 +11,8 @@ const cuts={
  'hunt-rescue':[[0,5.5],[10.5,19.5],[24,29]],'hunt-hide':[[16,24],[53,59]],heart:[[0,5],[7,11],[19,25],[36,45]]
 };
 const fps=10,frameSteps=60/fps,base=process.env.GAME_URL||'http://127.0.0.1:3010/game_c/';
-await mkdir('qa/clips',{recursive:true});await mkdir('qa/results/film',{recursive:true});await mkdir('work/film',{recursive:true});
+const clips=process.env.FILM_DIR||'qa/clips',traces=process.env.FILM_RESULTS||'qa/results/film';
+await mkdir(clips,{recursive:true});await mkdir(traces,{recursive:true});await mkdir('work/film',{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
 try{
  for(const name of (process.argv.slice(2).length?process.argv.slice(2):Object.keys(cuts))){
@@ -60,11 +61,11 @@ try{
   const wav='work/film/'+name+'.wav';await writeFile(wav,Buffer.from(audio.base64,'base64'));
   const pieces=windows.map(([a,b],i)=>'[1:a]atrim=start='+a+':end='+b+',asetpts=PTS-STARTPTS[a'+i+']');
   const filter=pieces.join(';')+';'+windows.map((_,i)=>'[a'+i+']').join('')+'concat=n='+windows.length+':v=0:a=1[a]';
-  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',video,'-i',wav,'-filter_complex',filter,'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','96k','-movflags','+faststart','qa/clips/'+name+'.mp4']);
+  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',video,'-i',wav,'-filter_complex',filter,'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','96k','-movflags','+faststart',clips+'/'+name+'.mp4']);
   const {base64,...report}=audio;if(errors.length||!(report.peak>.001))throw Error(JSON.stringify({errors,peak:report.peak}));
   if(name==='gate'&&(report.trace.filter(e=>e[1]==='loot').length<2||!report.trace.some(e=>e[1]==='clear')))throw Error('The route must reach both the cleared room reward and the altar.');
   if(name==='heart'&&(report.result!=='win'||!report.trace.some(e=>e[1]==='phase')))throw Error('The arena film must reach phase two and the exit.');
-  await writeFile('qa/results/film/'+name+'.json',JSON.stringify({name,seed:setup.s.seed,layout:setup.s.layout,windows,fps,frames,...report},null,2)+'\n');console.log(name,frames,report.peak,report.result);
+  await writeFile(traces+'/'+name+'.json',JSON.stringify({name,seed:setup.s.seed,layout:setup.s.layout,windows,fps,frames,...report},null,2)+'\n');console.log(name,frames,report.peak,report.result);
   await page.close();
  }
 }finally{await browser.close();}

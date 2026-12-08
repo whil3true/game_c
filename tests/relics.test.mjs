@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate,dist,bearing} from '../src/world.js';
-import {newRun,metaNew,context,tick,grant,consume,strike,dodge,harm,interact,choose,lightReach,sensedSecrets} from '../src/game.js';
+import {newRun,metaNew,context,tick,grant,consume,strike,dodge,harm,interact,choose,lampStrength,sensedSecrets} from '../src/game.js';
 import {itemTier} from '../src/content.js';
 function arena(ids=[]){
  const w=generate(12),s=newRun(w,metaNew()),g=context(w,s,metaNew()),n=w.nodes.find(n=>n.type==='junction'),p=s.p;
@@ -24,7 +24,7 @@ test('finisher, glass, low-health, cursed, heavy and burning modifiers match the
  const burn=ids=>{const {g,e}=arena(ids);e.fire=3;run(g,60);return 2000-e.hp;};assert.ok(Math.abs(burn(['salt'])/burn([])-1.7)<.001);
 });
 test('light, hidden niches, detection, defense, dodge, movement and healing relics alter the actual simulation',()=>{
- const {g,w,p,e}=arena();const reach=lightReach(p);grant(g.s,'wick');assert.equal(lightReach(p),reach*1.55);
+ const {g,w,p,e}=arena();const strength=lampStrength(p);grant(g.s,'wick');assert.equal(lampStrength(p),strength*1.55);
  Object.assign(p,{x:w.secrets[0].x+3,z:w.secrets[0].z});assert.equal(sensedSecrets(w,p).length,0);grant(g.s,'chalk');assert.ok(sensedSecrets(w,p).includes(w.secrets[0]));
  const sight=ids=>{const a=arena(ids);const link=a.w.nodes[a.n.links[0]],angle=bearing(a.n,link);Object.assign(a.e,{root:0,roam:true,x:a.p.x+12*Math.sin(angle),z:a.p.z+12*Math.cos(angle),alert:0});run(a.g,1);return a.e.alert;};
  assert.ok(sight([])>0);assert.equal(sight(['ash']),0);

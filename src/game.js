@@ -7,7 +7,7 @@ export function buy(meta,id) {
 }
 export function newRun(w,meta) {
   const pos=w.nodes[w.start], rng=random(w.seed^15871);
-  const p={x:pos.x,z:pos.z+1,yaw:Math.PI,face:Math.PI,pitch:-.055,hp:100,st:100,weapon:'vigil',shield:'buckler',spell:'cinder',quick:'oil',
+  const p={x:pos.x,z:pos.z+(w.layout===3?4.6:1),yaw:Math.PI,face:Math.PI,pitch:w.layout===3?-.19:-.055,hp:100,st:100,weapon:'vigil',shield:'buckler',spell:'cinder',quick:'oil',
     gear:['vigil','buckler','cinder'],relics:[],bag:{flask:3,oil:1},act:null,combo:0,chain:0,spellCD:0,ward:0,wards:0,light:0,veil:0,stDelay:0,inv:0,step:0,motion:0,hits:0,blocking:false};
   const s={seed:w.seed,layout:w.layout,p,time:0,now:w.start,seen:[w.start],edges:[],payouts:[],rooms:{},enemies:[],shots:[],serial:0,
     lootPool:pool(meta.unlocked),stats:{kills:0,clears:0,secrets:0,found:0,earned:0},entered:false,seal:null,warning:null,
@@ -36,7 +36,7 @@ function enemy(s,n,type,i,roam) {
   s.enemies.push(e);return e;
 }
 export const has=(p,id)=>p.relics.includes(id);
-export const lightReach=p=>12*(has(p,'wick')?1.55:1)*(p.light?2:1);
+export const lampStrength=p=>(has(p,'wick')?1.55:1)*(p.light?2:1);
 export const sensedSecrets=(w,p)=>has(p,'chalk')?w.secrets.filter(n=>dist(n,p)<42):[];
 export const maxHP=p=>100+(has(p,'root')?15:0)-(has(p,'thorn')?20:0);
 export const shieldOK=p=>p.shield&&families[items[p.weapon].family].block;
@@ -340,7 +340,7 @@ function hunt(g,dt) {
   }
 }
 function foes(g,dt) {
-  const {s,w}=g,p=s.p,active=s.enemies.filter(e=>e.hp>0&&(dist(p,e)<45||e.type==='guardian'||e.fire||e.bleed));
+  const {s,w}=g,p=s.p,active=s.enemies.filter(e=>e.hp>0&&(dist(p,e)<45||e.type==='guardian'||!e.roam&&e.home===s.seal||e.fire||e.bleed));
   let attackers=active.filter(e=>e.state==='wind'&&dist(e,p)<6).length;
   for(const e of active) {
     if(e.hp<=0)continue;

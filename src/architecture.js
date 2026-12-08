@@ -162,6 +162,7 @@ function reliquary(g,m,n){
   }
 }
 export function nodeMesh(w,n,m){
+  if(w.layout===3)return titanChamber(w,n,m);
   const root=group(),lamps=[],depth=n.depth,outside=n.type==='outside',rng=random(n.variant+89);
   floor(root,m['floor'+depth],n.rim,n);
   const height=outside?1.18:n.type==='boss'?12.4:8.7+depth;
@@ -191,7 +192,7 @@ export function nodeMesh(w,n,m){
   }
   if(['altar','treasure','haven','secret','elite','battle','boss'].includes(n.type)){
     if(!['battle','elite'].includes(n.type))reliquary(root,m,n);
-    if(n.type!=='boss')lamps.push({x:n.x,y:2.9,z:n.z+.5,color:n.type==='haven'?0x83dbc6:n.type==='altar'?0xd2a7d2:0xe9ad68,power:19});
+    if(['altar','haven'].includes(n.type))lamps.push({x:n.x,y:2.9,z:n.z+.5,color:n.type==='haven'?0x83dbc6:n.type==='altar'?0xd2a7d2:0xe9ad68,power:19});
   }
   if(n.ramparts){
     for(const [i,s] of n.ramparts.entries()){
@@ -218,6 +219,7 @@ export function nodeMesh(w,n,m){
   bake(root);return {root,lamps};
 }
 export function passageMesh(w,pass,m){
+  if(w.layout===3)return titanGallery(w,pass,m);
   const a=w.nodes[pass.a],b=w.nodes[pass.b],depth=Math.min(a.depth,b.depth),ext=a.type==='outside'||b.type==='outside',root=group(),lamps=[];
   floor(root,m['floor'+depth],pass.rim,{x:(pass.rim[0].x+pass.rim[2].x)/2,z:(pass.rim[0].z+pass.rim[2].z)/2});
   for(const [side,s] of pass.walls.entries()){
@@ -245,21 +247,204 @@ export function passageMesh(w,pass,m){
   bake(root);return {root,lamps};
 }
 export function rewardMesh(n,m){const g=group();reliquary(g,m,n);bake(g);return g;}
-export function sealMesh(mat){
-  const g=group();
-  const field=new T.MeshBasicMaterial({color:0xb65248,transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
-  box(g,field,0,2.15,0,5.52,4.3,.055);
-  for(const s of [-1,1]){
-    for(let j=0;j<3;j++){const h=.16+j*1.0;rod(g,mat.ember,[s*2.72,h,0],[-s*2.72,h+1.24,0],.016,.013,5);}
+const sealField=new T.MeshBasicMaterial({color:0x99432e,transparent:true,opacity:.035,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending});
+export function sealMesh(mat,width,height=4.3){
+  const g=group(),half=width/2,spring=height*.6;
+  const outline=[[-half,0],[half,0]];
+  for(let i=0;i<=12;i++){
+    const t=i*Math.PI/12;outline.push([half*Math.cos(t),spring+(height-spring)*Math.sin(t)]);
   }
-  sigil(g,mat,0,2.0,0,.77,'ember');return g;
+  plate(g,sealField,outline,.026);
+  for(const sign of [-1,1]){
+    for(let j=0;j<3;j++){
+      const y=.16+j*.95;
+      rod(g,mat.ember,[sign*(half-.04),y,0],[-sign*(half-.04),y+1.24,0],.014,.011,5);
+    }
+  }
+  sigil(g,mat,0,2.0,0,.68,'ember');bake(g);
+  for(const band of g.children)band.castShadow=false;
+  return g;
 }
-
-
-export function secretMesh(m,depth){const g=group();
-  box(g,m['wall'+depth],0,3.8,0,5.55,7.6,.41);
+export function secretMesh(m,depth,width){
+  const g=group();
+  if(width){
+    const l=width/2,thickness=4.5+depth*.75;
+    masonryShell(g,m,{kind:'passage',a:{x:-l,z:0},b:{x:l,z:0},outerA:{x:-l,z:thickness},
+      outerB:{x:l,z:thickness},height:26+depth*3,thickness},depth,1);
+  } else box(g,m['wall'+depth],0,3.8,0,5.55,7.6,.41);
   for(const side of [-1,1]){const z=side*.216;const pts=[[-.54,4,z],[-.34,3.46,z],[-.47,2.73,z],[-.19,2.26,z],[-.31,1.56,z],[-.06,.92,z]];
     for(let i=1;i<pts.length;i++)rod(g,i===3?m.bronze:m.darkstone,pts[i-1],pts[i],.023,.018,4);
   }
   bake(g);return g;
+}
+
+// Chamber and gallery meshes use the same jambs, wall footprints and support
+// centres as movement. Every coordinate below is in metres.
+function masonryShell(root,m,s,depth,variant) {
+  const pos=[],uv=[],len=dist(s.a,s.b),h=s.height;
+  const quad=(a,b,c,d,w,h)=>{
+    pos.push(...a,...b,...c,...a,...c,...d); uv.push(0,0,0,h,w,h,0,0,w,h,w,0);
+  };
+  const corners=[s.a,s.b,s.outerB,s.outerA];
+  if(s.kind!=='passage') corners.reverse();
+  for(let i=0;i<4;i++){
+    const a=corners[i],b=corners[(i+1)%4];
+    quad([a.x,0,a.z],[a.x,h,a.z],[b.x,h,b.z],[b.x,0,b.z],dist(a,b)/16,h/14);
+  }
+  quad(...corners.map(p=>[p.x,h,p.z]).reverse(),len/7,s.thickness/6);
+  shape(root,geometry(pos,uv),m['wall'+depth]);
+  const face=faceGroup(root,s.a,s.b),side=s.kind==='passage'?-1:1;
+  if(side<0)face.rotation.y+=Math.PI;
+  // Stagger the exposed lower courses. Shallow bevels catch a low grazing flame.
+  const courseHeight=h<2?.61:1.75, rows=h<2?2:3;
+  for(let row=0;row<rows;row++){
+    const bond=5.1+(variant%3)*.65, shift=(row%2)*bond*.5;
+    for(let start=-len/2-shift;start<len/2-.08;start+=bond){
+      const l=Math.max(-len/2,start)+.035,r=Math.min(len/2,start+bond)-.035;
+      if(r-l<.16)continue;
+      const y=row*courseHeight+.045,top=y+courseHeight-.08,chamfer=Math.min(.18,(r-l)*.14);
+      plate(face,(row+variant)%7===1?m.darkstone:m['quarry'+depth],
+        [[l+chamfer,y],[r-.08,y],[r,y+.09],[r,top-.12],[r-.13,top],[l+.09,top],[l,top-.1],[l,y+chamfer]],
+        .16+(row%2)*.08,.055);
+    }
+  }
+  if(h>6){
+    box(face,m.darkstone,0,h*.64,.09,len,.62,.34);
+    box(face,m.stone,0,h-.6,.18,len,1.05,.72);
+    if(variant%4===0&&len>3.8)niche(face,m,0,.25,depth,variant);
+  }
+}
+function titanPier(root,m,s,depth){
+  const r=s.radius,h=s.height,g=group(root,s.a.x,0,s.a.z);
+  const base=[[0,r,r],[.42,r,r],[.64,.94*r,.94*r],[1.37,.91*r,.91*r],[1.63,.8*r,.8*r]];
+  loft(g,m.darkstone,base,8);
+  const rows=[[1.57,.79*r,.79*r]];
+  const drums=Math.max(2,Math.round((h-3)/3.2));
+  for(let i=1;i<=drums;i++){
+    const y=1.6+i*(h-2.85)/drums,rad=r*(.81-.15*i/drums);
+    rows.push([y-.11,rad,rad],[y-.04,rad*.978,rad*.978],[y,rad*.978,rad*.978],[y+.06,rad,rad]);
+  }
+  const shaft=loft(g,m['quarry'+depth],rows,depth>=2?7:8);
+  if(depth===1){
+    for(const sign of [-1,1])rod(g,m.jade,[sign*r*.60,1.43,r*.32],[sign*r*.49,h-.96,r*.32],r*.14,r*.10,6);
+  }else if(depth>=2){
+    for(const sign of [-1,1]){
+      rod(g,m.amethyst,[sign*r*.77,.68,0],[sign*r*.61,h*.32,r*.24],r*.21,r*.14,5);
+      rod(g,m.amethyst,[sign*r*.61,h*.32,r*.24],[sign*r*.38,h*.62,r*.34],r*.14,.028,5);
+    }
+  }
+  tileShaft(shaft,h,r);
+  loft(g,m.darkstone,[[h-1.3,r*.72,r*.72],[h-.99,r*.84,r*.84],[h-.84,r*.85,r*.85],
+    [h-.62,r*.99,r*.99],[h-.23,r,r],[h,r*.96,r*.96]],8);
+}
+const shaftTiles=new WeakMap();
+function tileShaft(mesh,height,radius) {
+  let g=shaftTiles.get(mesh.geometry);
+  if(!g){
+    g=mesh.geometry.clone();const uv=g.attributes.uv;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*TAU*radius/4,uv.getY(i)*height/4);
+    shaftTiles.set(mesh.geometry,g);
+  }
+  mesh.geometry=g;
+}
+function votive(parent,m,lamps,x,y,z,kind,scale=1){
+  const c=bowl(parent,m,x,y,z,scale,kind),p=c.localToWorld(new T.Vector3(0,.78,0));
+  const color={flame:0xffae6d,aqua:0x70ccbb,violet:0xc391db}[kind];
+  lamps.push({x:p.x,y:p.y,z:p.z,color,power:21*scale,reach:4.7});
+}
+function titanArch(root,m,arch,lamps,lit){
+  const {center,dx,dz,half,spring,height,role}=arch,g=group(root,center.x,0,center.z);
+  g.rotation.y=-Math.atan2(dz,dx);
+  const gate=role==='gate',gallery=role==='gallery',deep=gate?6:gallery?2.8:4.3;
+  const band=gate?2.45:1.6, rise=height-spring, count=gate?7:5;
+  for(const sign of [-1,1]){
+    const p=(angle,thick)=>[sign*(half+thick)*Math.cos(angle),spring+(rise+thick)*Math.sin(angle)];
+    for(let i=0;i<count;i++){
+      const lo=i/count*Math.PI/2+.003,hi=(i+1)/count*Math.PI/2-.003;
+      plate(g,i===count-1?m.edge:i%3===1?m.darkstone:m.stone,[p(lo,0),p(hi,0),p(hi,band),p(lo,band)],deep);
+    }
+    const x=sign*(half+(gate?1.10:role==='heart'?.95:.55));
+    box(g,m.darkstone,x,spring-.58,0,gate?4.6:2.86,1.24,deep+.6);
+    if(gate){
+      // A broken shoulder rises above the gate. The human offerings sit at its foot.
+      plate(g,m['wall0'],[[sign*(half+1),spring],[sign*(half+5.9),spring],[sign*(half+5.9),height+3.1],
+        [sign*(half+4.4),height+4.4],[sign*(half+1.6),height+2.6]],deep-.3);
+      box(g,m.trim,x,spring-.06,0,4.72,.38,deep+.71);
+      box(g,m.tablet,x,4.42,-2.14,1.82,5.75,.65);
+      for(const edge of [-1,1])box(g,m.darkstone,x+edge*1.02,4.47,-2.09,.24,6.20,.91);
+    }
+    if(lit&&(gate||sign===1)){
+      const kind=role==='haven'?'aqua':role==='heart'||role==='altar'?'violet':'flame';
+      // The entrance faces away from the node centre (local -Z at every door).
+      const z=-(gate?2.4:1.38),y=gate&&sign===1?6.6:2.35;
+      const shelf=sign*(half-.48),tip=sign*(half-1.06);
+      box(g,m.darkstone,shelf,y-.22,z,2.14,.42,1.26);
+      rod(g,m.bronze,[x,y-1.04,z+.40],[tip,y-.22,z-.30],.095,.080,6);
+      votive(g,m,lamps,tip,y,z-.32,kind,gate?1.48:1.05);
+      if(!gallery&&!gate){
+        // A censer at the spring marks a ritual threshold even when the crown vanishes.
+        const chainX=sign*(half-.84),high=spring-.95;
+        rod(g,m.bronze,[chainX,spring+.10,-deep*.50],[chainX,high,-deep*.50],.034,.034,5);
+        votive(g,m,lamps,chainX,high-.15,-deep*.50,kind,.95);
+      }
+    }
+  }
+  if(gate||role==='heart'){
+    const z=-deep*.5;
+    plate(g,m.darkstone,[[-1.78,height+1.26],[-1.09,height-.06],[0,height-1.26],[1.09,height-.06],[1.78,height+1.26],[1.43,height+2.47],[-1.43,height+2.47]],deep+.44);
+    const seal=group(g,0,height+.55,z-.27); sigil(seal,m,0,0,0,.86,gate?'bronze':'violet');
+    if(gate){box(g,m.stone,0,height-.92,z-.24,2.1,.45,1.2);votive(g,m,lamps,0,height-.71,z-.65,'flame',1.25);}
+  }
+}
+function titanChamber(w,n,m){
+  const root=group(),lamps=[],depth=n.depth;
+  floor(root,m['floor'+depth],n.rim,n);
+  for(const [i,s] of n.walls.entries())masonryShell(root,m,s,depth,n.variant+i);
+  for(const s of n.supports)titanPier(root,m,s,depth);
+  for(const [i,a] of n.arches.entries())titanArch(root,m,a,lamps,i===0||a.role==='gate');
+  if(['altar','treasure','haven','secret','boss'].includes(n.type)){
+    reliquary(root,m,n);
+    if(n.type==='altar'||n.type==='haven')lamps.push({x:n.x,y:1.63,z:n.z,
+      color:n.type==='haven'?0x83dbc6:0xcb9bcd,power:24,reach:4.2});
+  }
+  if(['battle','elite','boss'].includes(n.type)){
+    // A single votive inside the room burns before, during and after a fight.
+    const wall=n.walls.reduce((best,s)=>dist(s.a,s.b)>dist(best.a,best.b)?s:best);
+    const f=faceGroup(root,wall.a,wall.b);
+    box(f,m.tablet,0,3.54,.21,1.8,4.75,.26);
+    box(f,m.darkstone,0,1.48,.46,1.9,.55,1.12);
+    votive(f,m,lamps,0,1.76,.94,n.type==='boss'?'aqua':n.depth===2?'violet':'flame',1.22);
+  }
+  const c=group(root,n.x,0,n.z);
+  if(n.type==='outside'||n.type==='gate'){
+    for(const side of [-1,1]){
+      box(c,m.bronze,side*1.63,.015,0,.082,.026,n.radius*1.78);
+      for(let j=-2;j<=2;j++){
+        const slab=box(c,m.trim,side*2.08,.018,j*2.7,.67,.026,.13);
+        slab.rotation.y=side*.45;
+      }
+    }
+  }
+  if(['boss','battle','elite'].includes(n.type)){
+    const outer=ring(c,m.darkstone,0,.023,0,n.radius-1.8,.24,72);outer.rotation.x=Math.PI/2;
+    for(const d of n.doors){
+      const yaw=Math.atan2(d.mid.x-n.x,d.mid.z-n.z);
+      const axis=group(c);axis.rotation.y=yaw;
+      for(const side of [-1,1]){
+        box(axis,m.bronze,side*1.22,.032,n.radius-4.1,.085,.025,5.1);
+        for(let j=0;j<3;j++)box(axis,m.trim,side*(1.46+j*.19),.035,n.radius-4.8+j*.8,.30,.03,.19);
+      }
+    }
+  }
+  for(const [i,s] of (n.ramparts||[]).entries())masonryShell(root,m,s,0,n.variant+i);
+  bake(root);return {root,lamps};
+}
+function titanGallery(w,pass,m){
+  const a=w.nodes[pass.a],b=w.nodes[pass.b],depth=Math.min(a.depth,b.depth),root=group(),lamps=[];
+  const center=pass.rim.reduce((p,v)=>({x:p.x+v.x/4,z:p.z+v.z/4}),{x:0,z:0});
+  floor(root,m['floor'+depth],pass.rim,center);
+  for(const [i,s] of pass.walls.entries())masonryShell(root,m,s,depth,a.variant+i);
+  for(const s of pass.supports)titanPier(root,m,s,depth);
+  for(const [i,arch] of pass.arches.entries())titanArch(root,m,arch,lamps,(i+a.variant)%3===0);
+  bake(root);return {root,lamps};
 }

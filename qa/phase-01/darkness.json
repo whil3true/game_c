@@ -1,0 +1,1975 @@
+{
+  "browser": "156.0.8078.79",
+  "unit": "sRGB channel, 0–255; median and maximum of 75 floor pixels",
+  "rows": [
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "low",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 62,
+          "max": 74
+        },
+        {
+          "radius": 3,
+          "median": 43,
+          "max": 51
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 61,
+          "max": 71
+        },
+        {
+          "radius": 3,
+          "median": 42,
+          "max": 48
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "low",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 122,
+          "max": 139
+        },
+        {
+          "radius": 3,
+          "median": 91,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 55
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 121,
+          "max": 135
+        },
+        {
+          "radius": 3,
+          "median": 90,
+          "max": 100
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 54
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "medium",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 64,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 65,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 21
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "medium",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 125,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 94,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 56
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 6
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 126,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 92,
+          "max": 103
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 51
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "high",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 64,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 65,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 21
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": false,
+      "preset": "high",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 125,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 94,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 56
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 6
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 126,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 92,
+          "max": 103
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 51
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "low",
+      "brightness": 0.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 62,
+          "max": 74
+        },
+        {
+          "radius": 3,
+          "median": 43,
+          "max": 51
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 61,
+          "max": 71
+        },
+        {
+          "radius": 3,
+          "median": 42,
+          "max": 48
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "low",
+      "brightness": 1.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 122,
+          "max": 139
+        },
+        {
+          "radius": 3,
+          "median": 91,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 55
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 121,
+          "max": 135
+        },
+        {
+          "radius": 3,
+          "median": 90,
+          "max": 100
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 54
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "medium",
+      "brightness": 0.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 64,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 65,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 21
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "medium",
+      "brightness": 1.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 125,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 94,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 56
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 6
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 126,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 92,
+          "max": 103
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 51
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "high",
+      "brightness": 0.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 64,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 23
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 65,
+          "max": 75
+        },
+        {
+          "radius": 3,
+          "median": 44,
+          "max": 50
+        },
+        {
+          "radius": 4,
+          "median": 16,
+          "max": 21
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 1
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "battle",
+      "sealed": true,
+      "preset": "high",
+      "brightness": 1.65,
+      "seal": 7,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 125,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 94,
+          "max": 104
+        },
+        {
+          "radius": 4,
+          "median": 42,
+          "max": 56
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 6
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 126,
+          "max": 140
+        },
+        {
+          "radius": 3,
+          "median": 92,
+          "max": 103
+        },
+        {
+          "radius": 4,
+          "median": 41,
+          "max": 51
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "low",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 44,
+          "max": 56
+        },
+        {
+          "radius": 3,
+          "median": 35,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 9
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 44,
+          "max": 55
+        },
+        {
+          "radius": 3,
+          "median": 35,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "low",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 93,
+          "max": 111
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 46
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 28
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 93,
+          "max": 110
+        },
+        {
+          "radius": 3,
+          "median": 76,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 46
+        },
+        {
+          "radius": 4.6,
+          "median": 1,
+          "max": 27
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "medium",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 42
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 19
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "medium",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 79,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 40,
+          "max": 45
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 26
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 90
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 48
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 25
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "high",
+      "brightness": 0.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 42
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 19
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": false,
+      "preset": "high",
+      "brightness": 1.65,
+      "seal": null,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 79,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 40,
+          "max": 45
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 26
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 90
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 48
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 25
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "low",
+      "brightness": 0.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 44,
+          "max": 56
+        },
+        {
+          "radius": 3,
+          "median": 35,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 9
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 44,
+          "max": 55
+        },
+        {
+          "radius": 3,
+          "median": 35,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "low",
+      "brightness": 1.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 93,
+          "max": 111
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 46
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 28
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 93,
+          "max": 110
+        },
+        {
+          "radius": 3,
+          "median": 76,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 46
+        },
+        {
+          "radius": 4.6,
+          "median": 1,
+          "max": 27
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "medium",
+      "brightness": 0.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 42
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 19
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "medium",
+      "brightness": 1.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 79,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 40,
+          "max": 45
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 26
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 90
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 48
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 25
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "high",
+      "brightness": 0.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 41
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 18
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 8
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 49,
+          "max": 58
+        },
+        {
+          "radius": 3,
+          "median": 36,
+          "max": 42
+        },
+        {
+          "radius": 4,
+          "median": 15,
+          "max": 19
+        },
+        {
+          "radius": 4.6,
+          "median": 0,
+          "max": 7
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    },
+    {
+      "room": "boss",
+      "sealed": true,
+      "preset": "high",
+      "brightness": 1.65,
+      "seal": 0,
+      "range": 5,
+      "samples": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 79,
+          "max": 88
+        },
+        {
+          "radius": 4,
+          "median": 40,
+          "max": 45
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 26
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ],
+      "shifted": [
+        {
+          "radius": 2,
+          "median": 101,
+          "max": 116
+        },
+        {
+          "radius": 3,
+          "median": 78,
+          "max": 90
+        },
+        {
+          "radius": 4,
+          "median": 39,
+          "max": 48
+        },
+        {
+          "radius": 4.6,
+          "median": 2,
+          "max": 25
+        },
+        {
+          "radius": 5.25,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 6.5,
+          "median": 0,
+          "max": 0
+        },
+        {
+          "radius": 8,
+          "median": 0,
+          "max": 0
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
