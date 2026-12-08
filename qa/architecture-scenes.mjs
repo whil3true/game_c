@@ -15,7 +15,7 @@ export function architectureScene(name, layout) {
     s.now=node.id;
     if (!s.seen.includes(node.id)) s.seen.push(node.id);
   };
-  if (name==='gate') { p.pitch=-.19; return s; }
+  if (name==='gate') { p.z=w.nodes[w.start].z+4.6; p.pitch=-.20; return s; }
   s.entered=true; s.goal='heart'; s.time=92; s.hint='fork';
   if (name==='heart') {
     const n=w.nodes[w.boss], yaw=bearing(n.doors[0].mid,n);
@@ -27,22 +27,33 @@ export function architectureScene(name, layout) {
     const yaw=bearing(a,b), mid={x:(door.mid.x+b.doors.find(d=>d.id===a.id).mid.x)/2,z:(door.mid.z+b.doors.find(d=>d.id===a.id).mid.z)/2};
     place(a,offset(mid,yaw,-3,dist(door.left,door.right)/2-1.6),yaw+.10,.12);
   } else if (name==='arch') {
-    const d=hall.doors.find(d=>d.id===gate.id),yaw=bearing(d.mid,hall);
-    place(gate,offset(d.mid,yaw,-3.0,dist(d.left,d.right)/2-1.5),yaw+.13,-.19);
+    const d=hall.doors[0],yaw=bearing(d.mid,hall);
+    place(w.nodes[d.id],offset(d.mid,yaw,-8.6,.6),yaw+.11,-.20);
   } else if (name==='lamp') {
     const n=w.nodes[gate.links.find(id=>w.nodes[id].type==='altar')],yaw=bearing(n.doors[0].mid,n);
-    place(n,offset(n,yaw,-7.2),yaw-.16,.045);
+    place(n,offset(n,yaw,-9.6),yaw+.24,.08);
+  } else if (name==='eyes'||name==='emergence') {
+    const n=w.nodes[146],yaw=bearing(n,w.nodes[147]);
+    place(n,offset(n,yaw,-1.7),yaw+.32,.10);
+    const foe=s.enemies.find(e=>e.type==='cult'&&e.roam);
+    const distance=name==='eyes'?7.6:3.85;
+    Object.assign(foe,offset(p,yaw,distance),{home:n.id,face:yaw+Math.PI,state:'idle',alert:4});
   } else {
     const d=hall.doors.find(d=>d.id===gate.id),yaw=bearing(d.mid,hall);
-    place(hall,offset(d.mid,yaw,2.7),yaw-.12,.06);
-    tick(g,1/60);
-    const foes=s.enemies.filter(e=>e.home===hall.id&&!e.roam);
     if (name==='hall') {
-      p.yaw=yaw+.28;
+      const wall=hall.walls.reduce((best,s)=>dist(s.a,s.b)>dist(best.a,best.b)?s:best);
+      const shrine={x:(wall.a.x+wall.b.x)/2,z:(wall.a.z+wall.b.z)/2};
+      const entrance=hall.doors.reduce((far,d)=>dist(d.mid,shrine)>dist(far.mid,shrine)?d:far);
+      const at=offset(entrance.mid,bearing(entrance.mid,hall),2.6,.8);
+      place(hall,at,bearing(at,shrine)+.16,.07);
+      s.rooms[hall.id].status='clear';s.rooms[hall.id].claimed=true;
     } else {
-      const foe=foes[0],distance={fight:1.9,emergence:3.85,eyes:7.6}[name];
-      Object.assign(foe,offset(p,yaw,distance),{type:'cult',state:'wind',mode:0,wind:.81,timer:.39,face:yaw+Math.PI,aim:yaw+Math.PI});
-      if (name==='fight') { strike(g); p.act.t=p.act.wind*.9; }
+      place(hall,offset(d.mid,yaw,3),yaw+.32,.12);
+      tick(g,1/60);
+      const foe=s.enemies.find(e=>e.home===hall.id&&!e.roam);
+      Object.assign(foe,offset(p,yaw-.43,2.1),{type:'cult',state:'wind',mode:0,wind:.81,timer:.39,
+        face:yaw-.43+Math.PI,aim:yaw-.43+Math.PI});
+      strike(g); p.act.t=p.act.wind*.9;
     }
   }
   s.dirty=false;

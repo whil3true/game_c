@@ -1,6 +1,6 @@
 import {clamp} from './world.js';
 export class Sound {
-  constructor(settings){this.s=settings;this.on=false;this.next=0;this.notes=0;this.step=0;this.lastCue=0;}
+  constructor(settings){this.s=settings;this.on=false;this.next=0;this.notes=0;this.step=0;this.nextFootfall=0;this.footBeat=0;}
   async start(){
     try{
       if(!this.ctx){
@@ -33,6 +33,13 @@ export class Sound {
       case 'hit':case 'blow':t(110,44,.16,.44,'triangle');t(2600,260,.12,.43,'noise');break;
       case 'hurt':t(98,35,.30,.42,'sawtooth');break;
       case 'block':t(1300,620,.28,.19,'triangle');t(720,440,.47,.12);break;
+      case 'footfall':{
+        const heavy=['knight','boss','statue'].includes(e.kind);
+        t(heavy?190:470,heavy?38:81,heavy?.21:.12,heavy?.28:.15,'noise');
+        if(['knight','soldier'].includes(e.kind))t(720,405,.16,.054,'triangle',.04);
+        if(e.beat%3===0&&e.kind!=='statue')t(e.kind==='spawn'?320:940,135,.38,.085,'noise',.14);
+        break;
+      }
       case 'threat':t(e.typeId==='boss'?68:290,e.typeId==='boss'?150:410,.30,.17,'triangle');break;
       case 'magic':case 'use':case 'loot':t(410,676,.43,.24);t(641,818,.5,.13,'sine',.09);break;
       case 'gate':case 'seal':case 'stone':t(210,36,1.3,.57,'noise');t(85,40,1.7,.28);break;
@@ -45,6 +52,16 @@ export class Sound {
   update(g){
     if(!this.on||!this.ctx)return;const p=g.s.p,c=this.ctx.currentTime;
     if(p.step-this.step>.96||p.step<this.step){this.step=p.step;this.tone(470,65,.105,.27,'noise');this.tone(270,50,.14,.08,'noise',-.35,false,.085);}
+    if(c>=this.nextFootfall){
+      let foe=null,range=15;
+      for(const e of g.s.enemies){
+        if(e.hp<=0||e.move<=.1||e.type==='guardian')continue;
+        const d=Math.hypot(e.x-p.x,e.z-p.z);
+        if(d<range){foe=e;range=d;}
+      }
+      if(foe)this.event({type:'footfall',kind:foe.type,x:foe.x,z:foe.z,beat:++this.footBeat},g);
+      this.nextFootfall=c+(foe?clamp(1.7/foe.move,.37,.9):.32);
+    }
     if(c<this.next)return;this.notes++;const b=g.s.seal===g.w.boss,h=['chase','search'].includes(g.s.hunt.stage),phase=g.s.enemies.find(e=>e.type==='boss')?.phase||1;
     this.next=c+(b?(phase===2?.82:1.16):h?1.38:3.5+this.notes%4);
     if(b){const seq=[55,65.41,58.27,82.41,73.42,65.41,49,58.27],f=seq[this.notes%seq.length];

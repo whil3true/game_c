@@ -103,14 +103,14 @@ function plan(seed,layout) {
     for (const n of nodes) {
       if (n.type==='outside') { n.z=gate.z+33; continue; }
       if (n.ring<0) continue;
-      const scale=(76+39*n.ring)/(39+33*n.ring);
+      const scale=(76+38*n.ring)/(39+33*n.ring);
       n.x*=scale; n.z*=scale;
     }
     for (const n of nodes) {
       const roomSize={boss:35, outside:11.5, gate:12, battle:17+n.variant%4,
-        elite:19+n.variant%3, altar:10, haven:11.5, treasure:10.8, secret:8.6};
+        elite:19+n.variant%3, altar:13.6, haven:14.5, treasure:13.4, secret:11.2};
       const closest=Math.min(...nodes.filter(v=>v!==n).map(v=>dist(n,v)));
-      n.radius=Math.min(roomSize[n.type]??9.3, closest*.5-2);
+      n.radius=Math.min(roomSize[n.type]??(15+n.variant%3*.55), closest*.5-2);
     }
   }
   return world;
@@ -158,7 +158,7 @@ function titanStructure(world,passages,wall) {
     const r=role==='gate'?2.35:role==='heart'?1.85:1.45;
     const spring=height*(role==='gate'?.57:.62);
     for (const sign of [-1,1]) {
-      const at=sign*(half+r-.18);
+      const at=sign*(half+r-(role==='gate'?1.25:.90));
       support(list,{x:center.x+dx*at,z:center.z+dz*at},owner,r,spring,'jamb');
     }
     return {center,dx,dz,half,spring,height,role};
@@ -249,11 +249,21 @@ function construct(world) {
   for(let i=0;i<outer.length;i++){
     const n=outer[i],a=Math.atan2(n.x,n.z),left=turn(Math.atan2(outer[(i+outer.length-1)%outer.length].x,outer[(i+outer.length-1)%outer.length].z)-a)/2;
     const next=outer[(i+1)%outer.length],right=turn(Math.atan2(next.x,next.z)-a)/2;n.ramparts=[];
-    const breach=world.layout===3?9/(world.nodes[world.gate].z+25):.061;
+    const breach=world.layout===3?12.8/(world.nodes[world.gate].z+25):.061;
     const ranges=n.id===world.gate?[[a+left,-breach],[breach,a+right]]:[[a+left,a+right]];
     for(const [lo,hi] of ranges)for(let j=0;j<3;j++){
       const radius=world.nodes[world.gate].z+(world.layout===3?25:14);const pt=t=>({x:Math.sin(t)*radius,z:Math.cos(t)*radius});
-      n.ramparts.push(wall(pt(lo+(hi-lo)*j/3),pt(lo+(hi-lo)*(j+1)/3),n.id,'curtain'));
+      const s=wall(pt(lo+(hi-lo)*j/3),pt(lo+(hi-lo)*(j+1)/3),n.id,'curtain');
+      n.ramparts.push(s);
+      if(world.layout===3){
+        const back=p=>({x:p.x*(radius-5)/radius,z:p.z*(radius-5)/radius});
+        Object.assign(s,{height:32,thickness:5,outerA:back(s.a),outerB:back(s.b)});
+        wall(s.outerA,s.outerB,n.id,'curtain');
+        if(n.id===world.gate){
+          if(j===0&&lo>0)wall(s.a,s.outerA,n.id,'curtain');
+          if(j===2&&hi<0)wall(s.b,s.outerB,n.id,'curtain');
+        }
+      }
     }
   }
   const secrets=world.nodes.filter(n=>n.type==='secret');

@@ -180,7 +180,14 @@ export function actor(type,m,equip={}) {
   }
   // Merge each rigid body part while preserving its pivots.
   const groups=[];root.traverse(o=>{if(o.isGroup)groups.push(o);});for(const g of groups.reverse())if(g.children.some(o=>o.isMesh))bake(g,false);
-  return {root,hip,chest,head,mantle,arms,legs,tentacles,type,home:root.scale.clone()};
+  let omen=null;
+  if(big||cult){
+    omen=group(arms[1][2],0,-.18,.06);
+    ring(omen,big?m.violet:m.ember,0,0,0,big?.13:.105,.014,14);
+    for(const side of [-1,1])rod(omen,big?m.violet:m.ember,[0,-.12,0],[side*.12,.07,0],.014,.008,5);
+    bake(omen);omen.visible=false;
+  }
+  return {root,hip,chest,head,mantle,arms,legs,tentacles,omen,type,home:root.scale.clone()};
 }
 export function animate(r,v,time){
   const hero=r.type==='hero',big=r.type==='boss',skit=r.type==='skitter',watch=r.type==='guardian';
@@ -215,6 +222,11 @@ export function animate(r,v,time){
     if(a?.kind==='dead'){r.root.rotation.z=1.48;r.root.position.y=.18;}
   }else{
     const charging=v.state==='wind'?clamp(1-v.timer/(v.wind||1),0,1):0,release=v.state==='release';
+    if(r.omen){
+      r.omen.visible=v.state==='wind'&&(big||r.type==='cult');
+      r.omen.scale.setScalar(.28+.95*charging);
+      r.omen.rotation.y=time*2.7;
+    }
     if(charging||release){const pose=release?1:charging;
       r.chest.rotation.y=release?.68:-.55*pose;r.arms[1][0].rotation.x=release?-1.35:-2.36*pose;
       r.arms[1][0].rotation.z=.62*pose;r.arms[0][0].rotation.x=(big||watch||r.type==='cult'?-1.8:-.56)*pose;

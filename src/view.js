@@ -105,7 +105,7 @@ export class View{
     const {w,s}=g,p=s.p,clock=s.time;this.timer+=dt;this.chunks(w,p);
     const n=w.nodes[s.now];
     const strength=lampStrength(p);
-    this.lamp.position.value.set(p.x,1.15,p.z);this.lamp.strength.value=strength;
+    this.lamp.position.value.set(p.x,.95,p.z);this.lamp.strength.value=strength;
     this.lantern.position.set(p.x,1.52,p.z);this.lantern.intensity=17*strength*(p.ward?1.15:1);
     const sx=Math.sin(p.face),sz=Math.cos(p.face);
     this.rim.position.set(p.x-.62*sz-.72*sx,2.38,p.z+.62*sx-.72*sz);

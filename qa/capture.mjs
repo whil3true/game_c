@@ -1,5 +1,6 @@
 import {chromium} from 'playwright-core';
 import {mkdir} from 'node:fs/promises';
+import {geometryStudy} from './architecture-study.mjs';
 import {architectureScene, architectureScenes} from './architecture-scenes.mjs';
 import {fixture} from './fixtures.mjs';
 import {blank,slot} from '../src/save.js';
@@ -19,6 +20,7 @@ try{
     await page.evaluate(()=>{runClock.time=__game.last;runClock.advance(2);});
    }
    if(name==='altar-choice'){await page.keyboard.press('KeyE');await page.locator('[data-act=choose]').first().waitFor();}
+   if(process.env.GEOMETRY_STUDY==='1')await geometryStudy(page,name);
    await page.screenshot({path:dest+'/'+name+'.jpg',quality:90});console.log(name);await page.close();
  }
  if(errors.length)throw Error(errors.join('\n'));
