@@ -3,7 +3,7 @@ import {assetURL} from './assets.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export {T};
 const geo=new Map();
-export function library(){
+export function library(lamp){
   const loader=new T.TextureLoader(), textures={};
   for(const name of ['ashlar','schist','basalt','flagstone','rock','cloth','hide','iron','frieze']){
     const t=loader.load(assetURL(name+'.jpg'));t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;textures[name]=t;
@@ -23,6 +23,21 @@ export function library(){
   for(const [name,base] of Object.entries(dict)){
     low[name]=new T.MeshPhongMaterial({color:base.color,map:base.map,emissive:base.emissive,emissiveIntensity:base.emissiveIntensity,
       specular:base.metalness>0?0x33332d:0x11110f,shininess:base.metalness>0?19:5,flatShading:true});
+  }
+  // Local bounced light keeps the cloak and the unlit side of close stone legible.
+  // Standard and Phong share the same world-space falloff. Emission stays separate.
+  for(const mat of [...Object.values(dict),...Object.values(low)]){
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.uPilgrim=lamp.position;
+      shader.uniforms.uWick=lamp.strength;
+      shader.vertexShader='varying vec3 vStoneWorld;\n'+shader.vertexShader.replace(
+        '#include <project_vertex>', '#include <project_vertex>\nvStoneWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      shader.fragmentShader='varying vec3 vStoneWorld; uniform vec3 uPilgrim; uniform float uWick;\n'+shader.fragmentShader.replace(
+        '#include <lights_fragment_end>', `#include <lights_fragment_end>
+        float d=distance(vStoneWorld,uPilgrim);
+        float envelope=1.0-smoothstep(3.0,5.0,d);
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(0.27,0.25,0.22)*envelope*envelope*uWick;`);
+    };
   }
   return {standard:dict,low};
 }

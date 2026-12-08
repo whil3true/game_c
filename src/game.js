@@ -36,7 +36,7 @@ function enemy(s,n,type,i,roam) {
   s.enemies.push(e);return e;
 }
 export const has=(p,id)=>p.relics.includes(id);
-export const lightReach=p=>12*(has(p,'wick')?1.55:1)*(p.light?2:1);
+export const lampStrength=p=>(has(p,'wick')?1.55:1)*(p.light?2:1);
 export const sensedSecrets=(w,p)=>has(p,'chalk')?w.secrets.filter(n=>dist(n,p)<42):[];
 export const maxHP=p=>100+(has(p,'root')?15:0)-(has(p,'thorn')?20:0);
 export const shieldOK=p=>p.shield&&families[items[p.weapon].family].block;

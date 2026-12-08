@@ -1,0 +1,31 @@
+{
+  "browser": "156.0.8078.79",
+  "platform": "linux",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "logicalCPUs": 3,
+  "memoryGiB": 10,
+  "width": 1280,
+  "height": 720,
+  "preset": "low",
+  "seconds": 60,
+  "scenes": [
+    {
+      "name": "combat",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "repeats": 9,
+      "calls": 201,
+      "triangles": 41957,
+      "internal": [
+        1088,
+        612
+      ],
+      "n": 117,
+      "elapsedMs": 60898,
+      "fps": 1.92,
+      "p95Ms": 1016.7,
+      "p99Ms": 1400.1,
+      "maxMs": 1716.6,
+      "stage": "play"
+    }
+  ]
+}

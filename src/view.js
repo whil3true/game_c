@@ -2,26 +2,8 @@ import {T,library,group,free,ring,loft,rod} from './mesh.js';
 import {nodeMesh,passageMesh,rewardMesh,sealMesh,secretMesh} from './architecture.js';
 import {actor,animate,ragdoll,stepRagdoll} from './actors.js';
 import {dist,clamp,nearWalls,nearestOn,nearest,turn,bearing} from './world.js';
-import {lightReach,portal} from './game.js';
+import {lampStrength,portal} from './game.js';
 import {ENEMIES} from './content.js';
-function sky(scene){
-  const g=new T.SphereGeometry(85,28,12);
-  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
-    varying vec3 d;
-    float h(vec2 p){return fract(sin(dot(p,vec2(73.23,91.17)))*43758.54);}
-    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-    void main(){vec3 v=normalize(d);vec2 p=v.xz/(abs(v.y)+.23);
-      float cloud=.55*n(p*1.6)+.28*n(p*3.2)+.17*n(p*7.);
-      float band=exp(-abs(v.y-.22)*3.);
-      vec3 c=mix(vec3(.029,.044,.052),vec3(.195,.232,.235),band*(.26+.73*cloud));
-      vec3 moon=normalize(vec3(.39,.46,-1.));float a=distance(v,moon);
-      c+=vec3(.38,.34,.25)*exp(-a*12.)*.57;
-      float disc=(1.-smoothstep(.067,.070,a))*(.75+.25*cloud);
-      float cut=smoothstep(.058,.062,distance(v,normalize(moon+vec3(.026,.015,0.))));
-      c+=vec3(.57,.53,.42)*disc*cut;gl_FragColor=vec4(c,1.);
-    }`});
-  const dome=new T.Mesh(g,m);dome.renderOrder=-10;scene.add(dome);return dome;
-}
 function haloTexture(){
   const size=64,a=new Uint8Array(size*size*4);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -34,28 +16,31 @@ export class View{
   constructor(canvas,settings){
     this.r=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
     this.r.outputColorSpace=T.SRGBColorSpace;this.r.toneMapping=T.ACESFilmicToneMapping;this.r.shadowMap.type=T.PCFShadowMap;
-    this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0x151b1c,.050);this.camera=new T.PerspectiveCamera(58,1,.065,140);
-    this.texVersion=0;T.DefaultLoadingManager.onLoad=()=>this.texVersion++;this.sky=sky(this.scene);this.palettes=library();this.m=this.palettes.standard;this.clusters=new Map();this.actors=new Map();this.freeProps=new Map();this.corpses=[];this.departures=[];this.effects=[];
-    this.hemi=new T.HemisphereLight(0xc5d5db,0x92816d,1.05);this.scene.add(this.hemi);
-    this.sun=new T.DirectionalLight(0xe4d3b8,2.1);this.scene.add(this.sun,this.sun.target);this.sun.castShadow=true;
-    const sc=this.sun.shadow.camera;sc.left=sc.bottom=-12;sc.right=sc.top=12;sc.near=1;sc.far=54;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.normalBias=.035;this.sun.shadow.bias=-.00015;
-    this.lantern=new T.PointLight(0xffcc88,33,12,1.9);this.scene.add(this.lantern);
-    this.accent=new T.PointLight(0xacbfbb,0,17,1.8);this.scene.add(this.accent);
+    this.scene=new T.Scene();this.scene.background=new T.Color(0);
+    this.scene.fog=new T.Fog(0,30,52);this.camera=new T.PerspectiveCamera(58,1,.065,82);
+    this.lamp={position:{value:new T.Vector3()},strength:{value:1}};
+    this.texVersion=0;T.DefaultLoadingManager.onLoad=()=>this.texVersion++;
+    this.palettes=library(this.lamp);this.m=this.palettes.standard;this.clusters=new Map();this.actors=new Map();this.freeProps=new Map();this.corpses=[];this.departures=[];this.effects=[];
+    this.lantern=new T.PointLight(0xffcd94,17,5,2);this.scene.add(this.lantern);
+    // One small shadow map for the light reflected from the pilgrim's shoulder.
+    this.rim=new T.SpotLight(0xc8d7dc,8,3.8,1.27,.68,2);
+    this.rim.castShadow=true;this.rim.shadow.mapSize.set(256,256);this.rim.shadow.camera.near=.15;
+    this.rim.shadow.normalBias=.018;this.rim.shadow.bias=-.0002;this.scene.add(this.rim,this.rim.target);
     this.lights=[];this.haloTex=haloTexture();this.halos=[];
-    for(let i=0;i<4;i++){const light=new T.PointLight(0xffa45b,0,15,1.84);this.scene.add(light);this.lights.push(light);
+    for(let i=0;i<4;i++){const light=new T.PointLight(0xffa45b,0,4.7,2);this.scene.add(light);this.lights.push(light);
       const sprite=new T.Sprite(new T.SpriteMaterial({map:this.haloTex,color:0xff9f40,transparent:true,opacity:.46,blending:T.AdditiveBlending,depthWrite:false}));this.scene.add(sprite);this.halos.push(sprite);}
     this.bars=[];this.tells=new Map();this.shots=new Map();this.circleGeometry=new T.RingGeometry(.87,1,32);this.bitGeometry=new T.OctahedronGeometry(.075,0);
     this.orbGeometry=new T.IcosahedronGeometry(.18,0);this.fxMats={};
     for(const [k,col] of Object.entries({flame:0xffa85a,red:0xff6653,magic:0x9ce8d3,purple:0xd9a5dc,stone:0xc2b39a})){
       this.fxMats[k]=new T.MeshBasicMaterial({color:col,side:T.DoubleSide});
     }
-    this.shadowMat=new T.MeshBasicMaterial({color:0x0e0e0f,map:this.haloTex,transparent:true,opacity:.74,depthWrite:false});
+    this.shadowMat=new T.MeshBasicMaterial({color:0x000000,map:this.haloTex,transparent:true,opacity:.74,depthWrite:false});
     this.shadowGeom=new T.CircleGeometry(1,16);this.camDistance=4.26;this.timer=0;this.flash=0;this.settings=settings;this.configure();
   }
   configure(){
     const s=this.settings,newPalette=s.quality==='low'?this.palettes.low:this.palettes.standard;
     if(this.m!==newPalette){this.clear();this.m=newPalette;}
-    this.r.toneMappingExposure=1.23*s.brightness;this.r.shadowMap.enabled=!!s.shadows&&s.quality!=='low';this.resize();
+    this.r.toneMappingExposure=1.14*s.brightness;this.r.shadowMap.enabled=!!s.shadows&&s.quality!=='low';this.resize();
   }
   resize(){const c=this.r.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;
     const scale=this.settings.scale*Math.min(devicePixelRatio,this.settings.quality==='high'?1.5:1);
@@ -63,7 +48,7 @@ export class View{
   clear(){
     for(const {root} of this.clusters.values())free(root);this.clusters.clear();
     for(const v of this.actors.values()){free(v.root);v.shadow.removeFromParent();}this.actors.clear();
-    for(const o of this.freeProps.values())free(o);this.freeProps.clear();for(const b of this.bars)b.removeFromParent();this.bars=[];
+    for(const o of this.freeProps.values())free(o);this.freeProps.clear();for(const b of this.bars)free(b);this.bars=[];
     for(const d of this.corpses){for(const b of d.parts)b.mesh.removeFromParent();free(d.source.root);}this.corpses=[];
     for(const v of this.tells.values())v.removeFromParent();this.tells.clear();for(const v of this.shots.values())v.removeFromParent();this.shots.clear();for(const e of this.effects)e.obj.removeFromParent();this.effects=[];
     for(const v of this.departures)free(v.r.root);this.departures=[];if(this.exit)free(this.exit);this.cameraReady=false;this.chunkAt=null;this.lastWorld=null;this.gateKey='';this.exit=null;
@@ -72,11 +57,11 @@ export class View{
     if(this.lastWorld!==w){this.clear();this.lastWorld=w;}
     if(this.chunkAt&&dist(this.chunkAt,p)<4.4)return;
     this.chunkAt={x:p.x,z:p.z};this.lamps=[];
-    const cutoff=57;
+    const cutoff=54;
     const use=(key,d,build)=>{
       let obj=this.clusters.get(key);
-      if(d<cutoff&&!obj){obj=build();this.scene.add(obj.root);this.clusters.set(key,obj);}
-      if(obj){obj.root.visible=d<cutoff;if(d<cutoff)this.lamps.push(...obj.lamps);if(d>100){free(obj.root);this.clusters.delete(key);}}
+      if(d<cutoff&&!obj){obj=build();for(const lamp of obj.lamps)lamp.root=obj.root;this.scene.add(obj.root);this.clusters.set(key,obj);}
+      if(obj){obj.root.visible=d<cutoff;if(d<cutoff)this.lamps.push(...obj.lamps);if(d>76){free(obj.root);this.clusters.delete(key);}}
     };
     for(const n of w.nodes)use('n'+n.id,dist(p,n)-n.radius,()=>nodeMesh(w,n,this.m));
     for(const [i,pass] of w.passages.entries()){
@@ -118,31 +103,23 @@ export class View{
   }
   render(g,dt,menu=false){
     const {w,s}=g,p=s.p,clock=s.time;this.timer+=dt;this.chunks(w,p);
-    const exterior=!s.entered&&dist(p,w.nodes[w.start])<31;
-    const n=w.nodes[s.now],boss=s.seal===w.boss,depth=n.depth;
-    const heart=w.nodes[w.boss],distanceToHeart=dist(p,heart);
-    const reveal=s.bossDown?0:clamp((heart.radius+13-distanceToHeart)/10,0,1);
-    const corridorFog=.060+depth*.003;
-    this.scene.fog.density=exterior?.024:boss?.034:corridorFog*(1-reveal)+.029*reveal;
-    this.scene.fog.color.setHex(exterior?0x29302f:boss?0x141b20:[0x1e211e,0x192325,0x201c24,0x11191c][depth]);
-    this.sky.visible=exterior;this.scene.background=this.scene.fog.color;
-    this.sky.position.set(p.x,0,p.z);
-    this.hemi.intensity=exterior?1.08:boss?.82:.70;
-    this.sun.intensity=exterior?2.16:boss?1.6:1.04;this.sun.color.setHex(exterior?0xd4e0db:depth===2?0xb7afc9:0xcfdbd9);
-    this.sun.position.set(p.x-9,17,p.z+6);this.sun.target.position.set(p.x,0,p.z);
-    this.lantern.position.set(p.x-.61*Math.cos(p.face)+.77*Math.sin(p.face),1.63,p.z+.61*Math.sin(p.face)+.77*Math.cos(p.face));this.lantern.distance=lightReach(p);this.lantern.intensity=(p.light?42:19)*(p.ward?1.15:1);
-    const dormantHeart=!boss&&reveal>0?s.enemies.find(e=>e.type==='boss'&&e.hp>0):null;
-    const nearFoe=dormantHeart||s.enemies.filter(e=>e.hp>0&&dist(e,p)<(boss?32:15)&&(e.type!=='boss'||boss)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
-    const heartLight=nearFoe?.type==='boss';
-    this.accent.intensity=nearFoe?(heartLight?(boss?116:72*reveal):22):0;
-    if(nearFoe){
-      this.accent.color.setHex(heartLight?(nearFoe.phase===2?0xc99ece:0xa9d7cc):0xd8c6b0);
-      const toward=bearing(nearFoe,p)+(dormantHeart?1.12:.40),reach=heartLight?4.7:2.05;
-      this.accent.position.set(nearFoe.x+Math.sin(toward)*reach,heartLight?5.8:2.9,nearFoe.z+Math.cos(toward)*reach);
+    const n=w.nodes[s.now];
+    const strength=lampStrength(p);
+    this.lamp.position.value.set(p.x,1.15,p.z);this.lamp.strength.value=strength;
+    this.lantern.position.set(p.x,1.52,p.z);this.lantern.intensity=17*strength*(p.ward?1.15:1);
+    const sx=Math.sin(p.face),sz=Math.cos(p.face);
+    this.rim.position.set(p.x-.62*sz-.72*sx,2.38,p.z+.62*sx-.72*sz);
+    this.rim.target.position.set(p.x,.95,p.z);this.rim.intensity=8*strength;
+    this.positionCamera(g,dt,menu);this.cullInterior(w,p);
+    const lamps=this.lamps.filter(v=>v.root.visible&&dist(v,p)<50).sort((a,b)=>dist(a,p)-dist(b,p));
+    for(let i=0;i<this.lights.length;i++){
+      const light=this.lights[i],halo=this.halos[i],v=lamps[i];
+      halo.visible=!!v;light.intensity=0;
+      if(!v)continue;
+      light.position.set(v.x,v.y,v.z);light.color.setHex(v.color);light.distance=v.reach??4.7;
+      light.intensity=v.power*(1+.035*Math.sin(clock*4.2+i));
+      halo.position.copy(light.position);halo.material.color.copy(light.color);halo.scale.setScalar(.78);
     }
-    const lamps=(this.lamps||[]).slice().sort((a,b)=>dist(a,p)-dist(b,p));const count=this.settings.quality==='low'?2:4;
-    for(let i=0;i<4;i++){const l=this.lights[i],sp=this.halos[i],v=lamps[i];sp.visible=!!v&&i<count;l.intensity=0;
-      if(v&&i<count){l.position.set(v.x,v.y,v.z);l.color.setHex(v.color);l.intensity=v.power*(1+.035*Math.sin(clock*4.2+i));sp.position.copy(l.position);sp.material.color.copy(l.color);sp.scale.setScalar(1.7);}}
     for(const [key,r] of this.actors){r.root.visible=r.shadow.visible=false;}
     const actors=[['hero','hero',p],...s.enemies.filter(e=>e.hp>0&&dist(e,p)<(e.type==='boss'?51:34)).map(e=>[e.id,e.type,e])];
     for(const [key,type,v] of actors){
@@ -150,8 +127,8 @@ export class View{
     }
     for(const [key,r] of this.actors){if(!r.root.visible){free(r.root);r.shadow.removeFromParent();this.actors.delete(key);}}
     const gateKey=[s.seal,s.entered,...w.secrets.map(n=>!!s.rooms[n.id].revealed)].join('/');
-    if(this.gateKey!==gateKey){for(const b of this.bars)b.removeFromParent();this.bars=[];
-      for(const b of g.bars){const o=b.kind==='secret'?secretMesh(this.m,w.nodes[b.owner].depth):sealMesh(this.m);o.userData.bar=b;o.position.set((b.a.x+b.b.x)/2,0,(b.a.z+b.b.z)/2);o.rotation.y=-Math.atan2(b.b.z-b.a.z,b.b.x-b.a.x);this.scene.add(o);this.bars.push(o);}
+    if(this.gateKey!==gateKey){for(const b of this.bars)free(b);this.bars=[];
+      for(const b of g.bars){const site=w.nodes[b.owner],width=dist(b.a,b.b);const o=b.kind==='secret'?secretMesh(this.m,site.depth,w.layout===3?width:0):sealMesh(this.m,width,b.height);o.userData.bar=b;o.position.set((b.a.x+b.b.x)/2,0,(b.a.z+b.b.z)/2);o.rotation.y=-Math.atan2(b.b.z-b.a.z,b.b.x-b.a.x);this.scene.add(o);this.bars.push(o);}
       this.gateKey=gateKey;
     }
     for(const o of this.bars)o.visible=dist(o.position,p)<47;
@@ -179,14 +156,12 @@ export class View{
     for(const d of this.corpses){if(dt>0){const count=Math.ceil(dt/(1/60));for(let i=0;i<count;i++)stepRagdoll(d,dt/count);}}
     this.corpses=this.corpses.filter(d=>{if(d.life>0)return true;for(const b of d.parts)b.mesh.removeFromParent();free(d.source.root);return false;});
     this.flash=Math.max(0,this.flash-dt);
-    this.positionCamera(g,dt,menu);
     // A magical curtain in the camera boom must leave the character unobscured.
     for(const o of this.bars){
       const b=o.userData.bar,nx=b.b.z-b.a.z,nz=b.a.x-b.b.x;
       const side=v=>(v.x-b.a.x)*nx+(v.z-b.a.z)*nz;
       if(b.kind!=='secret'&&side(p)*side(this.camera.position)<0&&dist(nearestOn(b,p),p)<5.4)o.visible=false;
     }
-    if(!exterior)this.cullInterior(w,p);
     this.r.render(this.scene,this.camera);
   }
   cullInterior(w,p){
@@ -197,7 +172,7 @@ export class View{
       if(dist(point,n)<=n.radius+.9)starts.push('n'+n.id);
       for(const link of w.sightCells.get('n'+n.id)){
         const d=link.door,other=w.nodes[d.id],q=nearestOn({a:n,b:other},point);
-        if(dist(point,q)<3.8&&dist(point,n)>n.radius-2.8)starts.push(link.key);
+        if(dist(point,q)<dist(d.left,d.right)/2+1&&dist(point,n)>n.radius-3.5)starts.push(link.key);
       }
     }
     if(!starts.length)starts.push('n'+nearest(w,p).id);
@@ -205,7 +180,7 @@ export class View{
       visited.add(key);if(depth>=5)return;
       for(const {key:next,door} of w.sightCells.get(key)){
         if(next===from||dist(c,door.mid)>58)continue;
-        if(dist(c,door.mid)<3.8){walk(next,lo,hi,key,depth+1);continue;}
+        if(dist(c,door.mid)<dist(door.left,door.right)/2+1){walk(next,lo,hi,key,depth+1);continue;}
         const mid=turn(bearing(c,door.mid)-angle),a=mid+turn(bearing(c,door.left)-bearing(c,door.mid)),b=mid+turn(bearing(c,door.right)-bearing(c,door.mid));
         const l=Math.max(lo,Math.min(a,b)-.13),h=Math.min(hi,Math.max(a,b)+.13);
         if(l<h)walk(next,l,h,key,depth+1);
